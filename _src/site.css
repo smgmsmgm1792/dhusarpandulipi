@@ -115,3 +115,6 @@ footer{max-width:1120px;margin:0 auto;padding:24px 20px 40px;border-top:1px soli
 .hb{display:flex;flex-direction:column;gap:9px;margin:12px 0}.hb .r{display:grid;grid-template-columns:130px 1fr 40px;gap:10px;align-items:center;font-size:14px}
 .hb .b{height:10px;background:var(--chip);border-radius:5px;overflow:hidden}.hb .b i{display:block;height:100%;background:var(--accent);border-radius:5px}.hb .n{font:13px var(--f-data);color:var(--muted);text-align:right}
 @media(max-width:640px){nav a{padding:5px 2px;font-size:13px}nav a small{font-size:10px}}
+.brand{flex-direction:row;align-items:center;gap:10px}.brand span{display:flex;flex-direction:column}
+.logo{width:38px;height:38px;flex:none}.logo .ln{fill:var(--accent)}.logo .ls{stroke:var(--paper);stroke-width:2.6}.logo .lh{fill:var(--paper)}.logo .l1{fill:var(--sindoor)}.logo .l2{fill:var(--faint)}
+@media(max-width:640px){.brand{justify-content:center}.logo{width:30px;height:30px}.brand span{align-items:flex-start}}

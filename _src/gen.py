@@ -54,11 +54,11 @@ def page(path, title, desc, body, og=None, active="/", extra_head="", script="")
 <link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="ধূসর পাণ্ডুলিপি">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{og}">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2C3B6B">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Anek+Bangla:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v={VER}">{extra_head}</head><body>
-<header class="top"><a class="brand" href="/"><b>ধূসর পাণ্ডুলিপি</b><small>A reader's journal &amp; home library</small></a><nav>{nav}</nav></header>
+<header class="top"><a class="brand" href="/"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path class="ln" d="M50 8 L74 36 L66 70 H34 L26 36 Z"/><path class="ls" d="M50 8 V52"/><circle class="lh" cx="50" cy="54" r="4.5"/><rect class="l1" x="30" y="74" width="40" height="8" rx="2"/><rect class="l2" x="30" y="85" width="40" height="7" rx="2"/></svg><span><b>ধূসর পাণ্ডুলিপি</b><small>A reader's journal &amp; home library</small></span></a><nav>{nav}</nav></header>
 <main>{body}</main>
 <footer><p><b>ধূসর পাণ্ডুলিপি</b> · the reading journal and home library of Soumya Mukherjee, Kolkata.</p><p class="mut">Updated {d(TODAY)} · {len(BOOKS)} books on the shelves</p></footer>
 {script}</body></html>"""
@@ -329,7 +329,7 @@ MAPJS = """<div id="tip"></div><script>(function(){var t=document.getElementById
 def misc():
     page("/404.html", "Not found — ধূসর পাণ্ডুলিপি", "Page not found", '<section class="lhead"><h1>This page isn\'t on the shelf.</h1><p><a class="btn" href="/library/">Browse the library</a></p></section>')
     open(f"{ROOT}/CNAME", "w").write("dhusarpandulipi.in\n"); open(f"{ROOT}/.nojekyll", "w").write("")
-    open(f"{ROOT}/favicon.svg", "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2C3B6B"/><text x="32" y="45" font-size="38" text-anchor="middle" fill="#ECEAE5" font-family="serif">ধ</text></svg>')
+    open(f"{ROOT}/favicon.svg", "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2C3B6B"/><g transform="translate(9 7) scale(.82)"><path d="M50 8 L74 36 L66 70 H34 L26 36 Z" fill="#ECEAE5"/><path d="M50 8 V52" stroke="#2C3B6B" stroke-width="3"/><circle cx="50" cy="54" r="5" fill="#2C3B6B"/><rect x="30" y="74" width="40" height="8" rx="2" fill="#E68C80"/><rect x="30" y="85" width="40" height="7" rx="2" fill="#9A948A"/></g></svg>')
     open(f"{ROOT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     urls = ["/", "/library/", "/canon/", "/map/", "/stats/"] + [f"/book/{b['id']}/" for b in BOOKS]
     open(f"{ROOT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>")
