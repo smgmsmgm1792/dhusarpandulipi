@@ -43,7 +43,7 @@ def tile(b, cls="tile", score=True):
     return f'<a class="{cls}" href="/book/{b["id"]}/" title="{e(b["title"])} — {e(b.get("author"))}">{img}{badge}</a>'
 
 CSS = open(os.path.join(os.path.dirname(__file__), "site.css")).read()
-NAV = [("/", "Home", "শুরু"), ("/library/", "Library", "গ্রন্থাগার"), ("/canon/", "Canon", "তালিকা"), ("/map/", "Map", "মানচিত্র"), ("/stats/", "Stats", "পরিসংখ্যান")]
+NAV = [("/", "Home", "শুরু"), ("/library/", "Library", "গ্রন্থাগার"), ("/reviews/", "Reviews", "পাঠ প্রতিক্রিয়া"), ("/canon/", "Canon", "তালিকা"), ("/map/", "Map", "মানচিত্র"), ("/stats/", "Stats", "পরিসংখ্যান")]
 
 def page(path, title, desc, body, og=None, active="/", extra_head="", script=""):
     url = SITE + path; og = SITE + (og or "/og.jpg")
@@ -88,7 +88,7 @@ def home():
     stats = [(len(BOOKS), "books in the library", "বই"), (len(read26), "finished in 2026", "পড়া শেষ"), (len(countries), "countries of authors", "দেশ"), (len(quotes), "quotes kept", "উদ্ধৃতি")]
     h.append('<section class="nums">' + "".join(f'<div><b>{n}</b><span>{t}</span><small>{bn}</small></div>' for n, t, bn in stats) + "</section>")
     h.append('<section><div class="sh"><h2>Recently arrived <small>নতুন এসেছে</small></h2><a href="/library/?sort=recent">See all →</a></div><div class="row">' + "".join(tile(b) for b in recent[:14]) + "</div></section>")
-    h.append('<section><div class="sh"><h2>Recently finished <small>সদ্য পড়া</small></h2><a href="/library/?status=finished">All read →</a></div><div class="fin">')
+    h.append('<section><div class="sh"><h2>Recently finished <small>সদ্য পড়া</small></h2><a href="/reviews/">All reviews →</a></div><div class="fin">')
     for b in read[:8]:
         h.append(f'<a class="frow" href="/book/{b["id"]}/">{tile(b,"tile sm",False).replace("<a ","<span ").replace("</a>","</span>")}<span class="ft"><b>{e(b["title"])}</b><i>{e(b.get("author"))}</i><small>{d(b.get("end"))}</small></span>{f"<span class=score>{b["rating"]}<small>/100</small></span>" if b.get("rating") else ""}</a>')
     h.append("</div></section>")
@@ -115,7 +115,7 @@ def slider():
         q = next((q for q in reversed(b.get("quotes") or []) if q.get("text")), None)
         sl.append(slide(b, "Reading now · এখন পড়ছি", f'{pbar(p.get("pct",0))}<p class="mono">Page {p.get("page","–")} of {p.get("of","–")} · {p.get("pct",0)}% · updated {d(p.get("date"))}</p>' + (f'<blockquote>{e(excerpt(q["text"],180))}</blockquote>' if q else "") + (f'<p><a class="btn" href="/book/{b["id"]}/#companions">Companion: cowboy &amp; horse lexicon (PDF)</a></p>' if b.get("companions") else "")))
     for b in read[:4]:
-        sl.append(slide(b, f"Finished {d(b.get('end'))} · পড়া শেষ", (f'<div class="bigscore"><b>{b["rating"]}</b><span>/100</span></div>' if b.get("rating") else "") + f'<p class="sx">{e(excerpt(b.get("fbText") or b.get("summary")))}</p><p><a class="btn" href="/book/{b["id"]}/">Read the review →</a></p>'))
+        sl.append(slide(b, f"Finished {d(b.get('end'))} · পড়া শেষ", (f'<div class="bigscore"><b>{b["rating"]}</b><span>/100</span></div>' if b.get("rating") else "") + f'<p class="sx">{e(excerpt(b.get("fbText") or b.get("summary")))}</p><p><a class="btn" href="{('/reviews/#'+b['id']) if b.get('fbText') else '/book/'+b['id']+'/'}">{'Read the review →' if b.get('fbText') else 'Open the book →'}</a></p>'))
     for b in recent[:2]:
         sl.append(slide(b, f"New on the shelf · {d(acq(b))}", f'<p class="sx">{e(excerpt(b.get("summary")))}</p>'))
     dots = "".join(f'<button aria-label="Slide {i+1}"{" class=on" if i==0 else ""}></button>' for i in range(len(sl)))
@@ -128,6 +128,27 @@ s.querySelector(".prev").onclick=function(){go(i-1);auto()};s.querySelector(".ne
 d.forEach(function(b,j){b.onclick=function(){go(j);auto()}});
 var x0=null;t.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});t.addEventListener("touchend",function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){go(i+(dx<0?1:-1));auto()}x0=null});
 s.addEventListener("mouseenter",function(){clearInterval(tm)});s.addEventListener("mouseleave",auto);auto()})();</script>"""
+
+# ---------- REVIEWS ----------
+def reviews():
+    rv = sorted([b for b in BOOKS if b.get("fbText")], key=lambda b: (b.get("end") or "0"), reverse=True)
+    nb = sum(1 for b in rv if b.get("lang") == "bn")
+    cards = []
+    for b in rv:
+        sc = f'<div class="score">{b["rating"]}<small>/100</small></div>' if b.get("rating") else ""
+        fb = f'<a href="{e(b["fbUrl"])}" target="_blank" rel="noopener">Original post on Facebook ↗</a>' if b.get("fbUrl") else ""
+        fin = ("finished " + d(b["end"])) if b.get("end") else ""
+        cv = tile(b, "tile", False).replace("<a ", "<span ").replace("</a>", "</span>")
+        cards.append(f'<article class="rv" id="{b["id"]}" data-l="{b.get("lang")}"><a class="rvc" href="/book/{b["id"]}/">{cv}</a>'
+                     f'<div class="rvb"><div class="rvh"><div><h2><a href="/book/{b["id"]}/">{e(b["title"])}</a></h2><p class="au">{e(b.get("author"))}</p><p class="mono">{fin}</p></div>{sc}</div>'
+                     f'<div class="rvt clamp">{paras(b["fbText"])}</div><div class="rva"><button class="more">Read full review ↓</button>{fb}</div></div></article>')
+    body = (f'<section class="lhead"><h1>Reviews <small>পাঠ প্রতিক্রিয়া</small></h1><p>{len(rv)} reviews written after finishing — {nb} in Bengali, {len(rv)-nb} in English. Newest first.</p></section>'
+            f'<section class="filters"><div class="chips" data-k="lang"><button data-v="" class="on">All · {len(rv)}</button><button data-v="bn">বাংলা · {nb}</button><button data-v="en">English · {len(rv)-nb}</button></div></section>'
+            f'<section class="rvs">{"".join(cards)}</section>')
+    page("/reviews/", "Reviews — ধূসর পাণ্ডুলিপি", f"{len(rv)} book reviews in Bengali and English.", body, active="/reviews/", script=RVJS)
+RVJS = """<script>(function(){document.querySelectorAll(".rv").forEach(function(r){var t=r.querySelector(".rvt"),b=r.querySelector(".more");if(t.scrollHeight<=t.clientHeight+8){t.classList.remove("clamp");b.remove();return}b.onclick=function(){var o=t.classList.toggle("clamp");b.textContent=o?"Read full review ↓":"Show less ↑";if(o)r.scrollIntoView({block:"start"})}});
+if(location.hash){var h=document.getElementById(location.hash.slice(1));if(h){var t=h.querySelector(".rvt.clamp"),b=h.querySelector(".more");if(t){t.classList.remove("clamp");b.textContent="Show less ↑"}}}
+var c=document.querySelector(".chips");c.addEventListener("click",function(e){var x=e.target.closest("button");if(!x)return;c.querySelectorAll("button").forEach(function(y){y.classList.toggle("on",y===x)});var v=x.dataset.v;document.querySelectorAll(".rv").forEach(function(r){r.style.display=!v||r.dataset.l===v?"":"none"})})})();</script>"""
 
 # ---------- STATS ----------
 def pd(s):
@@ -228,7 +249,7 @@ def book(b):
         p = b["progress"]; h.append(f'{pbar(p.get("pct",0))}<p class="mono">Page {p.get("page")} of {p.get("of")} · {p.get("pct")}% · {d(p.get("date"))}</p>')
     h.append("</div></article>")
     if b.get("fbText"):
-        h.append(f'<section class="review"><h2>Review <small>পাঠ প্রতিক্রিয়া</small></h2>{paras(b["fbText"])}{f"<p><a class=btn href={e(b["fbUrl"])} rel=noopener target=_blank>Read the original post on Facebook ↗</a></p>" if b.get("fbUrl") else ""}</section>')
+        h.append(f'<section class="review"><h2>Review <small>পাঠ প্রতিক্রিয়া</small> <a class="allrv" href="/reviews/">All reviews →</a></h2>{paras(b["fbText"])}{f"<p><a class=btn href={e(b["fbUrl"])} rel=noopener target=_blank>Read the original post on Facebook ↗</a></p>" if b.get("fbUrl") else ""}</section>')
     elif b.get("summary"):
         h.append(f'<section class="review"><h2>Notes <small>টীকা</small></h2>{paras(b["summary"])}</section>')
     if b.get("contents"):
@@ -331,7 +352,7 @@ def misc():
     open(f"{ROOT}/CNAME", "w").write("dhusarpandulipi.in\n"); open(f"{ROOT}/.nojekyll", "w").write("")
     open(f"{ROOT}/favicon.svg", "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2C3B6B"/><g transform="translate(9 7) scale(.82)"><path d="M50 8 L74 36 L66 70 H34 L26 36 Z" fill="#ECEAE5"/><path d="M50 8 V52" stroke="#2C3B6B" stroke-width="3"/><circle cx="50" cy="54" r="5" fill="#2C3B6B"/><rect x="30" y="74" width="40" height="8" rx="2" fill="#E68C80"/><rect x="30" y="85" width="40" height="7" rx="2" fill="#9A948A"/></g></svg>')
     open(f"{ROOT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-    urls = ["/", "/library/", "/canon/", "/map/", "/stats/"] + [f"/book/{b['id']}/" for b in BOOKS]
+    urls = ["/", "/library/", "/canon/", "/map/", "/stats/", "/reviews/"] + [f"/book/{b['id']}/" for b in BOOKS]
     open(f"{ROOT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>")
 
 if __name__ == "__main__":
@@ -339,6 +360,6 @@ if __name__ == "__main__":
     shutil.rmtree(f"{ROOT}/book", ignore_errors=True)
     open(f"{ROOT}/assets/site.css", "w").write(CSS)
     shutil.copy(os.path.join(os.path.dirname(__file__), "lib.js"), f"{ROOT}/assets/lib.js")
-    home(); library(); canon(); mappage(); stats(); misc()
+    home(); library(); canon(); mappage(); stats(); reviews(); misc()
     for b in BOOKS: book(b)
     print("pages:", len(BOOKS) + 5)
