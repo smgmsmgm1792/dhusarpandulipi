@@ -373,7 +373,8 @@ def canon():
                 st = b.get("status"); lab = {"finished": "Read", "reading": "Reading"}.get(st, "On the shelf")
                 h.append(f'<a class="cc own" href="/book/{b["id"]}/">{tile(b,"tile",False).replace("<a ","<span ").replace("</a>","</span>")}<span class="cb {st}">{lab}</span>{role}<b>{e(i["t"])}</b><i>{e(i["a"])} · {e(CN.get(i["c"], i["c"]))}</i></a>')
             else:
-                h.append(f'<div class="cc" tabindex="0"><div class="cph"><b>{e(i["t"])}</b><i>{e(i["a"])}</i></div>{role}<b>{e(i["t"])}</b><i>{e(i["a"])} · {e(CN.get(i["c"], i["c"]))}{" · "+e(i["l"]) if i.get("l") and i.get("l")!="English" else ""}</i><p class="why">{e(i.get("w"))}</p></div>')
+                art = f'<div class="ccv"><img loading="lazy" src="/canon-covers/{i["cv"]}.jpg" alt="Cover of {e(i["t"])}"><span class="ny">Not yet on the shelf</span></div>' if i.get("cv") else f'<div class="cph" style="--h:{sum(map(ord,i["t"]))%360}"><b>{e(i["t"])}</b><i>{e(i["a"])}</i><small>{e(i["y"])}</small></div>'
+                h.append(f'<div class="cc miss" tabindex="0">{art}{role}<b>{e(i["t"])}</b><i>{e(i["a"])} · {e(CN.get(i["c"], i["c"]))}{" · "+e(i["l"]) if i.get("l") and i.get("l")!="English" else ""}</i><p class="why">{e(i.get("w"))}</p></div>')
         h.append("</div></section>")
     page("/canon/", "The Canon — ধূসর পাণ্ডুলিপি", "A personal canon of the novel, period by period, marking what's already on the shelf.", "".join(h), active="/canon/")
 
