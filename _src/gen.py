@@ -43,7 +43,7 @@ def tile(b, cls="tile", score=True):
     return f'<a class="{cls}" href="/book/{b["id"]}/" title="{e(b["title"])} — {e(b.get("author"))}">{img}{badge}</a>'
 
 CSS = open(os.path.join(os.path.dirname(__file__), "site.css")).read()
-NAV = [("/", "Home", "শুরু"), ("/library/", "Library", "গ্রন্থাগার"), ("/canon/", "Canon", "তালিকা"), ("/map/", "Map", "মানচিত্র")]
+NAV = [("/", "Home", "শুরু"), ("/library/", "Library", "গ্রন্থাগার"), ("/canon/", "Canon", "তালিকা"), ("/map/", "Map", "মানচিত্র"), ("/stats/", "Stats", "পরিসংখ্যান")]
 
 def page(path, title, desc, body, og=None, active="/", extra_head="", script=""):
     url = SITE + path; og = SITE + (og or "/og.jpg")
@@ -84,14 +84,7 @@ def pbar(pct): return f'<div class="bar"><i style="width:{pct}%"></i></div>'
 # ---------- HOME ----------
 def home():
     h = ['<section class="intro"><h1>Books read, books waiting,<br>and what they left behind.</h1><p class="bn">যা পড়েছি, যা পড়ব, আর পড়ার পরে যা থেকে যায়।</p></section>']
-    for b in reading:
-        p = b.get("progress") or {}
-        q = next((q for q in reversed(b.get("quotes") or []) if q.get("text")), None)
-        h.append(f'''<section class="now"><div class="ncov">{tile(b,"tile big")}</div><div class="nbody">
-<div class="eyebrow">Reading now · এখন পড়ছি</div><h2><a href="/book/{b["id"]}/">{e(b["title"])}</a></h2><p class="au">{e(b.get("author"))}</p>
-{pbar(p.get("pct",0))}<p class="mono">Page {p.get("page","–")} of {p.get("of","–")} · {p.get("pct",0)}% · updated {d(p.get("date"))}</p>
-{f'<blockquote>{e(q["text"])}<cite>{pg(q.get("page"))}</cite></blockquote>' if q else ""}
-{'<p><a class="btn" href="/book/'+b["id"]+'/#companions">Companion: cowboy &amp; horse lexicon (PDF)</a></p>' if b.get("companions") else ""}</div></section>''')
+    h.append(slider())
     stats = [(len(BOOKS), "books in the library", "বই"), (len(read26), "finished in 2026", "পড়া শেষ"), (len(countries), "countries of authors", "দেশ"), (len(quotes), "quotes kept", "উদ্ধৃতি")]
     h.append('<section class="nums">' + "".join(f'<div><b>{n}</b><span>{t}</span><small>{bn}</small></div>' for n, t, bn in stats) + "</section>")
     h.append('<section><div class="sh"><h2>Recently arrived <small>নতুন এসেছে</small></h2><a href="/library/?sort=recent">See all →</a></div><div class="row">' + "".join(tile(b) for b in recent[:14]) + "</div></section>")
@@ -106,7 +99,102 @@ def home():
     rd = sum(1 for p in CANON for i in p["items"] if (ci.get(key(i["t"])) or {}).get("status") == "finished")
     h.append(f'''<section class="duo"><a class="card" href="/canon/"><div class="eyebrow">The Canon · তালিকা</div><h3>{tot} novels, period by period</h3><p>A personal map of the novels worth owning — from the Tale of Genji to this decade. {have} already on the shelf, {rd} read.</p>{pbar(round(have*100/tot))}</a>
 <a class="card" href="/map/"><div class="eyebrow">Around the world · মানচিত্র</div><h3>Authors from {len(countries)} countries</h3><p>Every author on the shelves, pinned to where they were born.</p>{world_svg(mini=True)}</a></section>''')
-    page("/", "ধূসর পাণ্ডুলিপি — a reader's journal & home library", f"Reading journal and home library: {len(BOOKS)} books, reviews, quotes and a canon of the novel. Now reading: " + ", ".join(b["title"] for b in reading), "".join(h))
+    page("/", "ধূসর পাণ্ডুলিপি — a reader's journal & home library", f"Reading journal and home library: {len(BOOKS)} books, reviews, quotes and a canon of the novel. Now reading: " + ", ".join(b["title"] for b in reading), "".join(h), script=SLIDEJS)
+
+def excerpt(t, n=220):
+    t = re.sub(r"\s+", " ", t or "").strip()
+    return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
+def slide(b, eyebrow, inner):
+    c = cov(b)
+    bg = f'<div class="sbg" style="background-image:url({c})"></div>' if c else '<div class="sbg"></div>'
+    return f'<div class="slide">{bg}<a class="scov" href="/book/{b["id"]}/">{tile(b,"tile big",False).replace("<a ","<span ").replace("</a>","</span>")}</a><div class="sbody"><div class="eyebrow">{eyebrow}</div><h2><a href="/book/{b["id"]}/">{e(b["title"])}</a></h2><p class="au">{e(b.get("author"))}</p>{inner}</div></div>'
+def slider():
+    sl = []
+    for b in reading:
+        p = b.get("progress") or {}
+        q = next((q for q in reversed(b.get("quotes") or []) if q.get("text")), None)
+        sl.append(slide(b, "Reading now · এখন পড়ছি", f'{pbar(p.get("pct",0))}<p class="mono">Page {p.get("page","–")} of {p.get("of","–")} · {p.get("pct",0)}% · updated {d(p.get("date"))}</p>' + (f'<blockquote>{e(excerpt(q["text"],180))}</blockquote>' if q else "") + (f'<p><a class="btn" href="/book/{b["id"]}/#companions">Companion: cowboy &amp; horse lexicon (PDF)</a></p>' if b.get("companions") else "")))
+    for b in read[:4]:
+        sl.append(slide(b, f"Finished {d(b.get('end'))} · পড়া শেষ", (f'<div class="bigscore"><b>{b["rating"]}</b><span>/100</span></div>' if b.get("rating") else "") + f'<p class="sx">{e(excerpt(b.get("fbText") or b.get("summary")))}</p><p><a class="btn" href="/book/{b["id"]}/">Read the review →</a></p>'))
+    for b in recent[:2]:
+        sl.append(slide(b, f"New on the shelf · {d(acq(b))}", f'<p class="sx">{e(excerpt(b.get("summary")))}</p>'))
+    dots = "".join(f'<button aria-label="Slide {i+1}"{" class=on" if i==0 else ""}></button>' for i in range(len(sl)))
+    return f'<section class="slider" id="slider"><div class="track">{"".join(sl)}</div><button class="arr prev" aria-label="Previous">‹</button><button class="arr next" aria-label="Next">›</button><div class="dots">{dots}</div></section>'
+
+SLIDEJS = """<script>(function(){var s=document.getElementById("slider");if(!s)return;var t=s.querySelector(".track"),n=t.children.length,i=0,d=s.querySelectorAll(".dots button"),tm;
+function go(k){i=(k+n)%n;t.style.transform="translateX(-"+i*100+"%)";d.forEach(function(b,j){b.classList.toggle("on",j===i)})}
+function auto(){clearInterval(tm);tm=setInterval(function(){go(i+1)},6500)}
+s.querySelector(".prev").onclick=function(){go(i-1);auto()};s.querySelector(".next").onclick=function(){go(i+1);auto()};
+d.forEach(function(b,j){b.onclick=function(){go(j);auto()}});
+var x0=null;t.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});t.addEventListener("touchend",function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){go(i+(dx<0?1:-1));auto()}x0=null});
+s.addEventListener("mouseenter",function(){clearInterval(tm)});s.addEventListener("mouseleave",auto);auto()})();</script>"""
+
+# ---------- STATS ----------
+def pd(s):
+    s = str(s or "")
+    m = re.match(r"(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?", s)
+    return (int(m.group(1)), int(m.group(2) or 0), int(m.group(3) or 0)) if m else None
+def stats():
+    fin = read; yr = TODAY.year
+    rated = [b for b in fin if b.get("rating")]
+    avg = round(sum(b["rating"] for b in rated) / len(rated)) if rated else 0
+    hof = sum(1 for b in rated if b["rating"] >= 90)
+    def dur(b):
+        a, z = pd(b.get("start")), pd(b.get("end"))
+        if not a or not z or not a[2] or not z[2]: return None
+        return (DT.date(*z) - DT.date(*a)).days + 1
+    durs = sorted(x for x in map(dur, fin) if x)
+    med = durs[(len(durs) - 1) // 2] if durs else None
+    nq = sum(len(b.get("quotes") or []) for b in BOOKS); nw = sum(len(b.get("words") or []) for b in BOOKS)
+    finY = [b for b in fin if (pd(b.get("end")) or (0,))[0] == yr]
+    h = [f'<section class="lhead"><h1>Statistics <small>পরিসংখ্যান</small></h1><p class="mut">Hover or tap any bar or cover for details.</p></section>']
+    h.append('<section class="nums">' + "".join(f'<div><b>{v}</b><span>{k}</span><small>{sub}</small></div>' for v, k, sub in [
+        (len(fin), "books read", f"{len(finY)} finished in {yr}"), (f"{avg}<em>/100</em>", "average score", f"{hof} in the hall of fame (90+)"),
+        (f"{med if med else '—'}<em> days</em>", "a book usually takes", f"median of {len(durs)} dated reads"), (nq, "quotes kept", f"{nw} words learned")]) + "</section>")
+    # year by year
+    ys = collections.Counter((pd(b.get("end")) or (None,))[0] for b in fin); ys.pop(None, None)
+    y0 = min(ys); arr = [(y, ys.get(y, 0)) for y in range(y0, yr + 1)]; mx = max(c for _, c in arr)
+    def vb(items):  # (label, count, tip, hot)
+        m = max(1, max(c for _, c, _, _ in items))
+        return '<div class="vb">' + "".join(f'<div class="c" title="{e(tip)}"><span class="n">{c or ""}</span><div class="bar{" hot" if hot else ""}{" z" if not c else ""}" style="height:{max(4, c/m*140) if c else 2}px"></div><span class="x">{lab}</span></div>' for lab, c, tip, hot in items) + "</div>"
+    every = 2 if len(arr) > 10 else 1
+    h.append('<section class="sgrid"><div class="scard w12"><h2>Books finished, year by year</h2><p class="mut">Years with a finish date recorded</p>' + vb([(y if (yr - y) % every == 0 else "", c, f"{y}: {c} finished", y == yr) for y, c in arr]) + "</div>")
+    # year in covers
+    months = [[] for _ in range(12)]
+    for b in finY:
+        p = pd(b.get("end"))
+        if p and p[1]: months[p[1]-1].append(b)
+    h.append(f'<div class="scard w12"><h2>{yr} in covers</h2><p class="mut">{len(finY)} books, each placed in the month it was finished</p><div class="yc">' + "".join(
+        f'<div class="mc"><div class="m">' + "".join(tile(b, "tile mini") for b in bs) + f'</div><div class="ml">{MON[i]}</div></div>' for i, bs in enumerate(months)) + "</div></div>")
+    # scores
+    bins = [(sc, [b for b in rated if sc <= b["rating"] < sc + 5 or (sc == 95 and b["rating"] >= 95)]) for sc in range(60, 100, 5)]
+    h.append('<div class="scard w8"><h2>How I score</h2><p class="mut">Rated books in 5-point bands · red is 90 and above</p>' + vb([(sc, len(bs), f"{sc}–{sc+4 if sc<95 else 100}: " + ", ".join(f'{b["title"]} {b["rating"]}' for b in sorted(bs, key=lambda b: -b["rating"])[:5]), sc >= 90) for sc, bs in bins]) + "</div>")
+    # shelf ring
+    own = [b for b in BOOKS if b.get("owned")]; ownread = sum(1 for b in own if b.get("status") == "finished"); unread = sum(1 for b in own if b.get("status") == "shelf")
+    pct = round(ownread * 100 / len(own)) if own else 0
+    C = 2 * 3.14159 * 52
+    h.append(f'<div class="scard w4"><h2>The shelf</h2><p class="mut">How much of what I own I\'ve read</p><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rb"/><circle cx="60" cy="60" r="52" class="rf" stroke-dasharray="{C*pct/100:.1f} {C:.1f}" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle">{pct}%</text></svg><div class="facts"><p><b>{len(own)}</b> owned</p><p><b>{ownread}</b> read</p><p><b>{unread}</b> waiting</p></div></div></div>')
+    # languages / kinds
+    lang = collections.Counter(b.get("lang") for b in BOOKS); gen = collections.Counter(b.get("genre") or "other" for b in BOOKS)
+    def hb(items):
+        m = max(c for _, c in items)
+        return '<div class="hb">' + "".join(f'<div class="r"><span class="l">{e(l)}</span><div class="b"><i style="width:{c*100/m:.0f}%"></i></div><span class="n">{c}</span></div>' for l, c in items) + "</div>"
+    h.append('<div class="scard w6"><h2>Languages &amp; kinds</h2>' + hb([("বাংলা · Bengali", lang.get("bn", 0)), ("English", lang.get("en", 0)), ("Fiction", gen.get("fiction", 0)), ("Non-fiction", gen.get("nonfiction", 0))]) + "</div>")
+    h.append('<div class="scard w6"><h2>Where the authors are from</h2>' + hb([(CN.get(c, c), n) for c, n in countries.most_common(8)]) + '<p class="mut"><a href="/map/">See the map →</a></p></div>')
+    # arrivals by month (last 12 months)
+    arr2 = collections.Counter(acq(b).strftime("%Y-%m") for b in own)
+    ms = []; y, m = TODAY.year, TODAY.month
+    for _ in range(12): ms.append((y, m)); m -= 1; y, m = (y - 1, 12) if m == 0 else (y, m)
+    ms.reverse()
+    h.append('<div class="scard w12"><h2>Added to the library, month by month</h2><p class="mut">The catalogue began in October 2026, so that month holds the backlog</p>' + vb([(MON[m-1], arr2.get(f"{y}-{m:02d}", 0), f"{MON[m-1]} {y}: {arr2.get(f'{y}-{m:02d}',0)} books", (y, m) == (TODAY.year, TODAY.month)) for y, m in ms]) + "</div>")
+    # top rated
+    top = sorted(rated, key=lambda b: -b["rating"])[:10]
+    h.append('<div class="scard w12"><h2>Hall of fame <small>সেরা</small></h2><div class="fin">' + "".join(f'<a class="frow" href="/book/{b["id"]}/">{tile(b,"tile sm",False).replace("<a ","<span ").replace("</a>","</span>")}<span class="ft"><b>{e(b["title"])}</b><i>{e(b.get("author"))}</i></span><span class="score">{b["rating"]}<small>/100</small></span></a>' for b in top) + "</div></div></section>")
+    page("/stats/", "Statistics — ধূসর পাণ্ডুলিপি", f"{len(fin)} books read, average score {avg}, {len(BOOKS)} in the library.", "".join(h), active="/stats/", script=TIPJS)
+
+TIPJS = """<div id="tip"></div><script>(function(){var t=document.getElementById("tip");document.querySelectorAll("[title]").forEach(function(el){var s=el.getAttribute("title");if(!s)return;el.removeAttribute("title");el.dataset.tip=s;
+function show(ev){t.textContent=s;t.style.display="block";var x=Math.min(ev.clientX+12,innerWidth-t.offsetWidth-8);t.style.left=Math.max(8,x)+"px";t.style.top=(ev.clientY-40)+"px"}
+el.addEventListener("mousemove",show);el.addEventListener("mouseleave",function(){t.style.display="none"});el.addEventListener("click",function(ev){if(el.tagName!=="A"){show(ev);ev.stopPropagation()}})});document.addEventListener("click",function(){t.style.display="none"})})();</script>"""
 
 # ---------- LIBRARY ----------
 def library():
@@ -243,7 +331,7 @@ def misc():
     open(f"{ROOT}/CNAME", "w").write("dhusarpandulipi.in\n"); open(f"{ROOT}/.nojekyll", "w").write("")
     open(f"{ROOT}/favicon.svg", "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2C3B6B"/><text x="32" y="45" font-size="38" text-anchor="middle" fill="#ECEAE5" font-family="serif">ধ</text></svg>')
     open(f"{ROOT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-    urls = ["/", "/library/", "/canon/", "/map/"] + [f"/book/{b['id']}/" for b in BOOKS]
+    urls = ["/", "/library/", "/canon/", "/map/", "/stats/"] + [f"/book/{b['id']}/" for b in BOOKS]
     open(f"{ROOT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>")
 
 if __name__ == "__main__":
@@ -251,6 +339,6 @@ if __name__ == "__main__":
     shutil.rmtree(f"{ROOT}/book", ignore_errors=True)
     open(f"{ROOT}/assets/site.css", "w").write(CSS)
     shutil.copy(os.path.join(os.path.dirname(__file__), "lib.js"), f"{ROOT}/assets/lib.js")
-    home(); library(); canon(); mappage(); misc()
+    home(); library(); canon(); mappage(); stats(); misc()
     for b in BOOKS: book(b)
     print("pages:", len(BOOKS) + 5)
