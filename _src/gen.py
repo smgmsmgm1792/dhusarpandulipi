@@ -9,7 +9,7 @@ CANON = json.load(open("/home/claude/appbuild/r5/canon.json"))
 PINS = json.load(open("/home/claude/appbuild/r5/pins.json"))
 WORLD = json.load(open("/home/claude/geo/world.json"))
 CEN = json.load(open("/home/claude/geo/cen.json"))
-TODAY = DT.date(2026, 12, 28)
+TODAY = DT.date(2026, 12, 29)
 
 CN = {"AL":"Albania","AR":"Argentina","AT":"Austria","AU":"Australia","BA":"Bosnia","BD":"Bangladesh","BG":"Bulgaria","BR":"Brazil","CA":"Canada","CL":"Chile","CN":"China","CO":"Colombia","CZ":"Czechia","DE":"Germany","DM":"Dominica","EG":"Egypt","ES":"Spain","FR":"France","GB":"United Kingdom","GH":"Ghana","HU":"Hungary","IE":"Ireland","IN":"India","IS":"Iceland","IT":"Italy","JM":"Jamaica","JP":"Japan","KE":"Kenya","KR":"South Korea","MX":"Mexico","MY":"Malaysia","NG":"Nigeria","NO":"Norway","NZ":"New Zealand","PE":"Peru","PH":"Philippines","PL":"Poland","PT":"Portugal","RU":"Russia","SD":"Sudan","TR":"Turkey","TT":"Trinidad","US":"United States","ZA":"South Africa"}
 ST = {"finished":("Read","পড়া শেষ"),"reading":("Reading now","পড়ছি"),"paused":("Paused","থেমে আছে"),"abandoned":("Set aside","ছেড়ে দেওয়া"),"shelf":("On the shelf","তাকে আছে")}
