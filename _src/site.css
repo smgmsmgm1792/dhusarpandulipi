@@ -129,3 +129,18 @@ footer{max-width:1120px;margin:0 auto;padding:24px 20px 40px;border-top:1px soli
 .allrv{font:400 14px var(--f-body);margin-left:10px}
 @media(max-width:640px){.rv{grid-template-columns:84px 1fr;gap:14px;padding:16px}.rvt,.rva{grid-column:1/-1}.rv .rvb{display:contents}.rvh{grid-column:2}.rv .score{font-size:1.5rem}nav a{padding:5px 1px;font-size:12px}nav a small{font-size:9px}}
 .rv[data-l=bn] .rvt,.review.bn{font-size:1.18rem;line-height:1.75}
+/* timeline */
+.tl{max-width:820px}
+.tlm{display:flex;align-items:baseline;gap:14px;margin:34px 0 10px;scroll-margin-top:120px}.tlm h2{margin:0}
+.tl ol{list-style:none;margin:0;padding:0 0 0 22px;border-left:2px solid var(--line)}
+.tl li{position:relative;display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;padding:10px 0}
+.tl .dot{position:absolute;left:-29px;top:50%;margin-top:-6px;width:12px;height:12px;border-radius:50%;background:var(--faint);border:2px solid var(--paper)}
+.k-fin .dot{background:var(--sindoor)}.k-start .dot{background:var(--accent)}.k-arr .dot{background:var(--gold)}.k-mile .dot{background:var(--ink);width:14px;height:14px;left:-30px}
+.tld{font:12px var(--f-data);color:var(--muted)}
+.tag{display:inline-block;font:500 10px/1 var(--f-data);text-transform:uppercase;letter-spacing:.06em;padding:3px 6px;border-radius:5px;background:var(--chip);color:var(--muted);margin-bottom:4px}
+.k-fin .tag{background:var(--sindoor);color:#fff}.k-start .tag{background:var(--accent);color:var(--paper)}.k-arr .tag{background:color-mix(in srgb,var(--gold) 35%,var(--chip));color:var(--ink)}.k-mile .tag{background:var(--ink);color:var(--paper)}
+.tlt{font-size:15.5px}.tlt a{color:var(--ink);font-weight:500}.tlt span{color:var(--muted)}.tsc{color:var(--sindoor);font-family:var(--f-data)}
+.tile.mini2{width:38px;border-radius:2px 4px 4px 2px}.tile.mini2 .bdg{display:none}
+.tlcov{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.k-prog .tlt,.k-quote .tlt{font-size:14px;color:var(--muted)}.k-prog .tlt a,.k-quote .tlt a{font-weight:400}
+@media(max-width:640px){.tl li{grid-template-columns:64px 1fr auto;gap:10px}.tld{font-size:11px}nav{overflow-x:auto;justify-content:flex-start}nav a{flex:0 0 auto;padding:5px 9px}}

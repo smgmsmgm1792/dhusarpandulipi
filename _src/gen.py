@@ -43,7 +43,7 @@ def tile(b, cls="tile", score=True):
     return f'<a class="{cls}" href="/book/{b["id"]}/" title="{e(b["title"])} — {e(b.get("author"))}">{img}{badge}</a>'
 
 CSS = open(os.path.join(os.path.dirname(__file__), "site.css")).read()
-NAV = [("/", "Home", "শুরু"), ("/library/", "Library", "গ্রন্থাগার"), ("/reviews/", "Reviews", "পাঠ প্রতিক্রিয়া"), ("/canon/", "Canon", "তালিকা"), ("/map/", "Map", "মানচিত্র"), ("/stats/", "Stats", "পরিসংখ্যান")]
+NAV = [("/", "Home", "শুরু"), ("/library/", "Library", "গ্রন্থাগার"), ("/reviews/", "Reviews", "পাঠ প্রতিক্রিয়া"), ("/timeline/", "Timeline", "সময়রেখা"), ("/canon/", "Canon", "তালিকা"), ("/map/", "Map", "মানচিত্র"), ("/stats/", "Stats", "পরিসংখ্যান")]
 
 def page(path, title, desc, body, og=None, active="/", extra_head="", script=""):
     url = SITE + path; og = SITE + (og or "/og.jpg")
@@ -149,6 +149,79 @@ def reviews():
 RVJS = """<script>(function(){document.querySelectorAll(".rv").forEach(function(r){var t=r.querySelector(".rvt"),b=r.querySelector(".more");if(t.scrollHeight<=t.clientHeight+8){t.classList.remove("clamp");b.remove();return}b.onclick=function(){var o=t.classList.toggle("clamp");b.textContent=o?"Read full review ↓":"Show less ↑";if(o)r.scrollIntoView({block:"start"})}});
 if(location.hash){var h=document.getElementById(location.hash.slice(1));if(h){var t=h.querySelector(".rvt.clamp"),b=h.querySelector(".more");if(t){t.classList.remove("clamp");b.textContent="Show less ↑"}}}
 var c=document.querySelector(".chips");c.addEventListener("click",function(e){var x=e.target.closest("button");if(!x)return;c.querySelectorAll("button").forEach(function(y){y.classList.toggle("on",y===x)});var v=x.dataset.v;document.querySelectorAll(".rv").forEach(function(r){r.style.display=!v||r.dataset.l===v?"":"none"})})})();</script>"""
+
+# ---------- TIMELINE ----------
+ARX = re.compile(r"(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?,?\s+(\d{4})")
+def arrival(b):
+    sm = b.get("summary") or ""
+    if not re.search(r"Bought|Arrived|Received|Got|Delivered|gift|Added", sm, re.I): return None
+    m = list(ARX.finditer(sm))
+    if not m: return None
+    m = m[-1]; return DT.date(int(m.group(3)), MON.index(m.group(2)) + 1, int(m.group(1)))
+def timeline():
+    ev = []  # (sortkey, precision, kind, html, book)
+    def add(dt, prec, kind, text, b=None): ev.append((dt, prec, kind, text, b))
+    for b in BOOKS:
+        t = f'<a href="/book/{b["id"]}/">{e(b["title"])}</a>'; au = e(b.get("author") or "")
+        if b.get("end"):
+            p = pd(b["end"]); prec = 3 if p[2] else 2 if p[1] else 1
+            dt = DT.date(p[0], p[1] or 12, p[2] or 28)
+            sc = f' · <b class="tsc">{b["rating"]}/100</b>' if b.get("rating") else ""
+            rv = f' · <a href="/reviews/#{b["id"]}">review</a>' if b.get("fbText") else ""
+            add(dt, prec, "fin", f"Finished {t} <span>— {au}</span>{sc}{rv}", b)
+        if b.get("start"):
+            p = pd(b["start"]);
+            if p and p[2]: add(DT.date(*p), 3, "start", f"Started {t} <span>— {au}</span>", b)
+        a = arrival(b)
+        if a: add(a, 3, "arr", f"{t} arrived <span>— {au}</span>" + (" · a gift" if "gift" in (b.get("summary") or "").lower() else ""), b)
+        pl = sorted(b.get("plog") or [], key=lambda x: x["d"])
+        of = (b.get("progress") or {}).get("of")
+        for i, x in enumerate(pl):
+            if x.get("p") and i:
+                prev = pl[i-1]["p"]; n = x["p"] - prev
+                pct = f' ({round(x["p"]*100/of)}%)' if of else ""
+                add(DT.date.fromisoformat(x["d"]), 3, "prog", f"Read {t} to p. {x['p']}{pct} <span>· {n} pages that day</span>" if n > 0 else f"{t}: p. {x['p']}", b)
+        qd = collections.Counter(q.get("date")[:10] for q in b.get("quotes") or [] if q.get("date"))
+        for dd, n in qd.items():
+            try: add(DT.date.fromisoformat(dd), 3, "quote", f"Kept {n} quote{'s' if n>1 else ''} from {t}", None)
+            except Exception: pass
+    cat = sorted(b.get("createdAt", "")[:10] for b in BOOKS if b.get("createdAt"))
+    if cat: add(DT.date.fromisoformat(cat[0]), 3, "mile", f"Began this catalogue — the home library starts being recorded, book by book")
+    add(DT.date(2026, 12, 28), 3, "mile", "dhusarpandulipi.in goes live")
+    order = {"mile": 0, "fin": 1, "start": 2, "prog": 3, "quote": 4, "arr": 5}
+    ev.sort(key=lambda x: (x[0], -order[x[2]]), reverse=True)
+    # group by month (year-only events grouped by year)
+    groups = collections.OrderedDict()
+    for dt, prec, kind, text, b in ev:
+        key = (dt.year, dt.month if prec >= 2 else 0)
+        groups.setdefault(key, []).append((dt, prec, kind, text, b))
+    LBL = {"fin": "Finished", "start": "Started", "arr": "Arrived", "prog": "Reading", "quote": "Quotes", "mile": "Milestone"}
+    yrs = sorted({k[0] for k in groups}, reverse=True)
+    h = [f'<section class="lhead"><h1>Reading timeline <small>সময়রেখা</small></h1><p>Everything the journal knows, newest first: books started and finished, pages read, quotes kept and books arriving. Older entries have only a month or a year, because they were recorded later from memory and old posts.</p></section>',
+         '<nav class="pnav">' + "".join(f'<a href="#y{y}">{y}</a>' for y in yrs) + '</nav><section class="tl">']
+    seen = set()
+    for (y, m), items in groups.items():
+        anchor = f' id="y{y}"' if y not in seen else ""; seen.add(y)
+        lab = f"{['','January','February','March','April','May','June','July','August','September','October','November','December'][m]} {y}" if m else str(y)
+        nfin = sum(1 for i in items if i[2] == "fin")
+        h.append(f'<div class="tlm"{anchor}><h2>{lab}</h2>{f"<span class=mono>{nfin} finished</span>" if nfin else ""}</div><ol>')
+        # collapse many arrivals on one day
+        bucket = collections.OrderedDict()
+        for it in items: bucket.setdefault((it[0], it[1], it[2] if it[2] == "arr" else id(it)), []).append(it)
+        for (dt, prec, _), its in bucket.items():
+            kind = its[0][2]
+            day = f"{dt.day} {MON[dt.month-1]}" if prec == 3 else ("during the month" if prec == 2 else "during the year")
+            if kind == "arr" and len(its) > 1:
+                covers = "".join(tile(i[4], "tile mini2", False) for i in its)
+                text = f"{len(its)} books arrived<div class='tlcov'>{covers}</div>"
+                thumb = ""
+            else:
+                text = its[0][3]; b = its[0][4]
+                thumb = tile(b, "tile mini2", False) if (b and kind in ("fin", "arr", "start")) else ""
+            h.append(f'<li class="k-{kind}"><span class="dot"></span><div class="tld">{day}</div><div class="tlb"><span class="tag">{LBL[kind]}</span><div class="tlt">{text}</div></div>{thumb}</li>')
+        h.append("</ol>")
+    h.append("</section>")
+    page("/timeline/", "Reading timeline — ধূসর পাণ্ডুলিপি", "A diary of books started, finished and arriving.", "".join(h), active="/timeline/")
 
 # ---------- STATS ----------
 def pd(s):
@@ -352,7 +425,7 @@ def misc():
     open(f"{ROOT}/CNAME", "w").write("dhusarpandulipi.in\n"); open(f"{ROOT}/.nojekyll", "w").write("")
     open(f"{ROOT}/favicon.svg", "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2C3B6B"/><g transform="translate(9 7) scale(.82)"><path d="M50 8 L74 36 L66 70 H34 L26 36 Z" fill="#ECEAE5"/><path d="M50 8 V52" stroke="#2C3B6B" stroke-width="3"/><circle cx="50" cy="54" r="5" fill="#2C3B6B"/><rect x="30" y="74" width="40" height="8" rx="2" fill="#E68C80"/><rect x="30" y="85" width="40" height="7" rx="2" fill="#9A948A"/></g></svg>')
     open(f"{ROOT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-    urls = ["/", "/library/", "/canon/", "/map/", "/stats/", "/reviews/"] + [f"/book/{b['id']}/" for b in BOOKS]
+    urls = ["/", "/library/", "/canon/", "/map/", "/stats/", "/reviews/", "/timeline/"] + [f"/book/{b['id']}/" for b in BOOKS]
     open(f"{ROOT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>")
 
 if __name__ == "__main__":
@@ -360,6 +433,6 @@ if __name__ == "__main__":
     shutil.rmtree(f"{ROOT}/book", ignore_errors=True)
     open(f"{ROOT}/assets/site.css", "w").write(CSS)
     shutil.copy(os.path.join(os.path.dirname(__file__), "lib.js"), f"{ROOT}/assets/lib.js")
-    home(); library(); canon(); mappage(); stats(); reviews(); misc()
+    home(); library(); canon(); mappage(); stats(); reviews(); timeline(); misc()
     for b in BOOKS: book(b)
     print("pages:", len(BOOKS) + 5)
