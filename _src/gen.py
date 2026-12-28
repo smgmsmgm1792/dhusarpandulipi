@@ -65,7 +65,7 @@ def page(path, title, desc, body, og=None, active="/", extra_head="", script="")
     out = ROOT + path + ("index.html" if path.endswith("/") else "")
     os.makedirs(os.path.dirname(out), exist_ok=True); open(out, "w").write(doc)
 
-VER = TODAY.strftime("%Y%m%d")
+VER = DT.datetime.now().strftime("%Y%m%d%H%M")
 
 # ---------- derived ----------
 read = sorted([b for b in BOOKS if b.get("status") == "finished"], key=lambda b: b.get("end") or "", reverse=True)
