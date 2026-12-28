@@ -56,11 +56,11 @@ def page(path, title, desc, body, og=None, active="/", extra_head="", script="")
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2C3B6B">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Anek+Bangla:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Noto+Serif+Bengali:wght@400;600&family=Anek+Bangla:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v={VER}">{extra_head}</head><body>
 <header class="top"><a class="brand" href="/"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path class="ln" d="M50 8 L74 36 L66 70 H34 L26 36 Z"/><path class="ls" d="M50 8 V52"/><circle class="lh" cx="50" cy="54" r="4.5"/><rect class="l1" x="30" y="74" width="40" height="8" rx="2"/><rect class="l2" x="30" y="85" width="40" height="7" rx="2"/></svg><span><b>ধূসর পাণ্ডুলিপি</b><small>A reader's journal &amp; home library</small></span></a><nav>{nav}</nav></header>
 <main>{body}</main>
-<footer><p><b>ধূসর পাণ্ডুলিপি</b> · the reading journal and home library of Soumya Mukherjee, Kolkata.</p><p class="mut">Updated {d(TODAY)} · {len(BOOKS)} books on the shelves</p></footer>
+<footer><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path class="ln" d="M50 8 L74 36 L66 70 H34 L26 36 Z"/><path class="ls" d="M50 8 V52"/><circle class="lh" cx="50" cy="54" r="4.5"/><rect class="l1" x="30" y="74" width="40" height="8" rx="2"/><rect class="l2" x="30" y="85" width="40" height="7" rx="2"/></svg><div><p><b>ধূসর পাণ্ডুলিপি</b></p><p>The reading journal and home library of Soumya Mukherjee, Kolkata.</p><p>Last updated {d(TODAY)}, with {len(BOOKS)} books on the shelves.</p></div></footer>
 {script}</body></html>"""
     out = ROOT + path + ("index.html" if path.endswith("/") else "")
     os.makedirs(os.path.dirname(out), exist_ok=True); open(out, "w").write(doc)
@@ -83,22 +83,23 @@ def pbar(pct): return f'<div class="bar"><i style="width:{pct}%"></i></div>'
 
 # ---------- HOME ----------
 def home():
-    h = ['<section class="intro"><h1>Books read, books waiting,<br>and what they left behind.</h1><p class="bn">যা পড়েছি, যা পড়ব, আর পড়ার পরে যা থেকে যায়।</p></section>']
+    h = ['<section class="mast"><h1>ধূসর পাণ্ডুলিপি</h1><p class="epi">আবার আসিব ফিরে ধানসিড়িটির তীরে — এই বাংলায়</p><p class="by">The reading journal and home library of Soumya Mukherjee, Kolkata</p><div class="orn">✦</div></section>']
     h.append(slider())
-    stats = [(len(BOOKS), "books in the library", "বই"), (len(read26), "finished in 2026", "পড়া শেষ"), (len(countries), "countries of authors", "দেশ"), (len(quotes), "quotes kept", "উদ্ধৃতি")]
-    h.append('<section class="nums">' + "".join(f'<div><b>{n}</b><span>{t}</span><small>{bn}</small></div>' for n, t, bn in stats) + "</section>")
-    h.append('<section><div class="sh"><h2>Recently arrived <small>নতুন এসেছে</small></h2><a href="/library/?sort=recent">See all →</a></div><div class="row">' + "".join(tile(b) for b in recent[:14]) + "</div></section>")
-    h.append('<section><div class="sh"><h2>Recently finished <small>সদ্য পড়া</small></h2><a href="/reviews/">All reviews →</a></div><div class="fin">')
+    h.append(f'<p class="tally"><b>{len(BOOKS)}</b> books on the shelves, <b>{len(read26)}</b> finished this year, written by authors from <b>{len(countries)}</b> countries, with <b>{len(quotes)}</b> lines copied into the margins. <a href="/stats/">More numbers</a></p>')
+    h.append('<section><div class="sh"><h2>Recently arrived <small>নতুন এসেছে</small></h2><a href="/library/?sort=recent">The whole library</a></div><div class="shelf"><div class="row">' + "".join(tile(b) for b in recent[:14]) + "</div></div></section>")
+    h.append('<section><div class="sh"><h2>Recently finished <small>সদ্য পড়া</small></h2><a href="/reviews/">Read the reviews</a></div><table class="ledger"><tbody>')
     for b in read[:8]:
-        h.append(f'<a class="frow" href="/book/{b["id"]}/">{tile(b,"tile sm",False).replace("<a ","<span ").replace("</a>","</span>")}<span class="ft"><b>{e(b["title"])}</b><i>{e(b.get("author"))}</i><small>{d(b.get("end"))}</small></span>{f"<span class=score>{b["rating"]}<small>/100</small></span>" if b.get("rating") else ""}</a>')
-    h.append("</div></section>")
+        cv = tile(b, "tile", False).replace("<a ", "<span ").replace("</a>", "</span>")
+        sc = f'<td class="sc">{b["rating"]}<small>/100</small></td>' if b.get("rating") else '<td class="sc"></td>'
+        h.append(f'<tr><td class="dt">{d(b.get("end"))}</td><td class="cv"><a href="/book/{b["id"]}/" tabindex="-1">{cv}</a></td><td class="tt"><a href="/book/{b["id"]}/">{e(b["title"])}</a><i>{e(b.get("author"))}</i></td>{sc}</tr>')
+    h.append("</tbody></table></section>")
     if quotes:
         h.append('<section><div class="sh"><h2>From the margins <small>উদ্ধৃতি</small></h2></div><div class="qs">' + "".join(
             f'<figure><blockquote>{e(q["text"])}</blockquote><figcaption><a href="/book/{b["id"]}/">{e(b["title"])}</a> · {e(q.get("who") or b.get("author"))}</figcaption></figure>' for q, b in quotes[:4]) + "</div></section>")
     ci = canon_index(); tot = sum(len(p["items"]) for p in CANON); have = sum(1 for p in CANON for i in p["items"] if ci.get(key(i["t"])))
     rd = sum(1 for p in CANON for i in p["items"] if (ci.get(key(i["t"])) or {}).get("status") == "finished")
-    h.append(f'''<section class="duo"><a class="card" href="/canon/"><div class="eyebrow">The Canon · তালিকা</div><h3>{tot} novels, period by period</h3><p>A personal map of the novels worth owning — from the Tale of Genji to this decade. {have} already on the shelf, {rd} read.</p>{pbar(round(have*100/tot))}</a>
-<a class="card" href="/map/"><div class="eyebrow">Around the world · মানচিত্র</div><h3>Authors from {len(countries)} countries</h3><p>Every author on the shelves, pinned to where they were born.</p>{world_svg(mini=True)}</a></section>''')
+    h.append(f'''<section class="duo"><a class="card" href="/canon/"><div class="eyebrow">The Canon</div><h3>{tot} novels, period by period</h3><p>A personal map of the novels worth owning — from the Tale of Genji to this decade. {have} already on the shelf, {rd} read.</p>{pbar(round(have*100/tot))}</a>
+<a class="card" href="/map/"><div class="eyebrow">Around the world</div><h3>Authors from {len(countries)} countries</h3><p>Every author on the shelves, pinned to where they were born.</p>{world_svg(mini=True)}</a></section>''')
     page("/", "ধূসর পাণ্ডুলিপি — a reader's journal & home library", f"Reading journal and home library: {len(BOOKS)} books, reviews, quotes and a canon of the novel. Now reading: " + ", ".join(b["title"] for b in reading), "".join(h), script=SLIDEJS)
 
 def excerpt(t, n=220):
@@ -115,7 +116,7 @@ def slider():
         q = next((q for q in reversed(b.get("quotes") or []) if q.get("text")), None)
         sl.append(slide(b, "Reading now · এখন পড়ছি", f'{pbar(p.get("pct",0))}<p class="mono">Page {p.get("page","–")} of {p.get("of","–")} · {p.get("pct",0)}% · updated {d(p.get("date"))}</p>' + (f'<blockquote>{e(excerpt(q["text"],180))}</blockquote>' if q else "") + (f'<p><a class="btn" href="/book/{b["id"]}/#companions">Companion: cowboy &amp; horse lexicon (PDF)</a></p>' if b.get("companions") else "")))
     for b in read[:4]:
-        sl.append(slide(b, f"Finished {d(b.get('end'))} · পড়া শেষ", (f'<div class="bigscore"><b>{b["rating"]}</b><span>/100</span></div>' if b.get("rating") else "") + f'<p class="sx">{e(excerpt(b.get("fbText") or b.get("summary")))}</p><p><a class="btn" href="{('/reviews/#'+b['id']) if b.get('fbText') else '/book/'+b['id']+'/'}">{'Read the review →' if b.get('fbText') else 'Open the book →'}</a></p>'))
+        sl.append(slide(b, f"Finished {d(b.get('end'))} · পড়া শেষ", (f'<div class="bigscore"><b>{b["rating"]}</b><span>/100</span></div>' if b.get("rating") else "") + f'<p class="sx">{e(excerpt(b.get("fbText") or b.get("summary")))}</p><p><a class="btn" href="{('/reviews/#'+b['id']) if b.get('fbText') else '/book/'+b['id']+'/'}">{'Read the review' if b.get('fbText') else 'Open the book'}</a></p>'))
     for b in recent[:2]:
         sl.append(slide(b, f"New on the shelf · {d(acq(b))}", f'<p class="sx">{e(excerpt(b.get("summary")))}</p>'))
     dots = "".join(f'<button aria-label="Slide {i+1}"{" class=on" if i==0 else ""}></button>' for i in range(len(sl)))
@@ -136,7 +137,7 @@ def reviews():
     cards = []
     for b in rv:
         sc = f'<div class="score">{b["rating"]}<small>/100</small></div>' if b.get("rating") else ""
-        fb = f'<a href="{e(b["fbUrl"])}" target="_blank" rel="noopener">Original post on Facebook ↗</a>' if b.get("fbUrl") else ""
+        fb = f'<a href="{e(b["fbUrl"])}" target="_blank" rel="noopener">Original post on Facebook</a>' if b.get("fbUrl") else ""
         fin = ("finished " + d(b["end"])) if b.get("end") else ""
         cv = tile(b, "tile", False).replace("<a ", "<span ").replace("</a>", "</span>")
         cards.append(f'<article class="rv" id="{b["id"]}" data-l="{b.get("lang")}"><a class="rvc" href="/book/{b["id"]}/">{cv}</a>'
@@ -274,7 +275,7 @@ def stats():
         m = max(c for _, c in items)
         return '<div class="hb">' + "".join(f'<div class="r"><span class="l">{e(l)}</span><div class="b"><i style="width:{c*100/m:.0f}%"></i></div><span class="n">{c}</span></div>' for l, c in items) + "</div>"
     h.append('<div class="scard w6"><h2>Languages &amp; kinds</h2>' + hb([("বাংলা · Bengali", lang.get("bn", 0)), ("English", lang.get("en", 0)), ("Fiction", gen.get("fiction", 0)), ("Non-fiction", gen.get("nonfiction", 0))]) + "</div>")
-    h.append('<div class="scard w6"><h2>Where the authors are from</h2>' + hb([(CN.get(c, c), n) for c, n in countries.most_common(8)]) + '<p class="mut"><a href="/map/">See the map →</a></p></div>')
+    h.append('<div class="scard w6"><h2>Where the authors are from</h2>' + hb([(CN.get(c, c), n) for c, n in countries.most_common(8)]) + '<p class="mut"><a href="/map/">See the map</a></p></div>')
     # arrivals by month (last 12 months)
     arr2 = collections.Counter(acq(b).strftime("%Y-%m") for b in own)
     ms = []; y, m = TODAY.year, TODAY.month
@@ -322,7 +323,7 @@ def book(b):
         p = b["progress"]; h.append(f'{pbar(p.get("pct",0))}<p class="mono">Page {p.get("page")} of {p.get("of")} · {p.get("pct")}% · {d(p.get("date"))}</p>')
     h.append("</div></article>")
     if b.get("fbText"):
-        h.append(f'<section class="review"><h2>Review <small>পাঠ প্রতিক্রিয়া</small> <a class="allrv" href="/reviews/">All reviews →</a></h2>{paras(b["fbText"])}{f"<p><a class=btn href={e(b["fbUrl"])} rel=noopener target=_blank>Read the original post on Facebook ↗</a></p>" if b.get("fbUrl") else ""}</section>')
+        h.append(f'<section class="review{" bn" if b.get("lang")=="bn" else ""}"><h2>Review <small>পাঠ প্রতিক্রিয়া</small> <a class="allrv" href="/reviews/">All reviews</a></h2>{paras(b["fbText"])}{f"<p><a class=btn href={e(b["fbUrl"])} rel=noopener target=_blank>Read the original post on Facebook</a></p>" if b.get("fbUrl") else ""}</section>')
     elif b.get("summary"):
         h.append(f'<section class="review"><h2>Notes <small>টীকা</small></h2>{paras(b["summary"])}</section>')
     if b.get("contents"):
