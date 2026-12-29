@@ -65,6 +65,20 @@ def page(path, title, desc, body, og=None, active="/", extra_head="", script="")
     out = ROOT + path + ("index.html" if path.endswith("/") else "")
     os.makedirs(os.path.dirname(out), exist_ok=True); open(out, "w").write(doc)
 
+DOSS_DIR = "/home/claude/dossier_store"
+def dossier(b):
+    """Copy the book's dossier PDF + first-page thumbnail into the site; return (pdf_url, thumb_url, pages) or None."""
+    src = f"{DOSS_DIR}/{b['id']}.pdf"
+    if not os.path.exists(src): return None
+    os.makedirs(f"{ROOT}/dossiers", exist_ok=True)
+    shutil.copy(src, f"{ROOT}/dossiers/{b['id']}.pdf")
+    th = [f for f in os.listdir(DOSS_DIR) if f.startswith(b['id']) and f.endswith('.png')]
+    if th:
+        from PIL import Image
+        Image.open(f"{DOSS_DIR}/{th[0]}").convert("L").save(f"{ROOT}/dossiers/{b['id']}.jpg", quality=82)
+    n = len(re.findall(rb"/Type\s*/Page[^s]", open(src, "rb").read()))
+    return (f"/dossiers/{b['id']}.pdf", f"/dossiers/{b['id']}.jpg" if th else "", n)
+
 VER = DT.datetime.now().strftime("%Y%m%d%H%M")
 
 # ---------- derived ----------
@@ -142,7 +156,7 @@ def reviews():
         cv = tile(b, "tile", False).replace("<a ", "<span ").replace("</a>", "</span>")
         cards.append(f'<article class="rv" id="{b["id"]}" data-l="{b.get("lang")}"><a class="rvc" href="/book/{b["id"]}/">{cv}</a>'
                      f'<div class="rvb"><div class="rvh"><div><h2><a href="/book/{b["id"]}/">{e(b["title"])}</a></h2><p class="au">{e(b.get("author"))}</p><p class="mono">{fin}</p></div>{sc}</div>'
-                     f'<div class="rvt clamp">{paras(b["fbText"])}</div><div class="rva"><button class="more">Read full review ↓</button>{fb}</div></div></article>')
+                     f'<div class="rvt clamp">{paras(b["fbText"])}</div><div class="rva"><button class="more">Read full review ↓</button>{(f'<a href="{dossier(b)[0]}" download>Download the book dossier (PDF)</a>') if dossier(b) else ""}{fb}</div></div></article>')
     body = (f'<section class="lhead"><h1>Reviews <small>পাঠ প্রতিক্রিয়া</small></h1><p>{len(rv)} reviews written after finishing — {nb} in Bengali, {len(rv)-nb} in English. Newest first.</p></section>'
             f'<section class="filters"><div class="chips" data-k="lang"><button data-v="" class="on">All · {len(rv)}</button><button data-v="bn">বাংলা · {nb}</button><button data-v="en">English · {len(rv)-nb}</button></div></section>'
             f'<section class="rvs">{"".join(cards)}</section>')
@@ -324,6 +338,9 @@ def book(b):
     h.append("</div></article>")
     if b.get("fbText"):
         h.append(f'<section class="review{" bn" if b.get("lang")=="bn" else ""}"><h2>Review <small>পাঠ প্রতিক্রিয়া</small> <a class="allrv" href="/reviews/">All reviews</a></h2>{paras(b["fbText"])}{f"<p><a class=btn href={e(b["fbUrl"])} rel=noopener target=_blank>Read the original post on Facebook</a></p>" if b.get("fbUrl") else ""}</section>')
+        ds = dossier(b)
+        if ds:
+            h.append(f'<section id="dossier" class="doss"><a href="{ds[0]}" class="dth" download><img src="{ds[1]}" alt="First page of the {e(b["title"])} dossier" loading="lazy"></a><div><h2>The book dossier</h2><p>A printable keepsake: the review, the people of the book, the reading journey day by day, trivia, lines kept and where to go next. {ds[2]} A4 pages, black and white, signed.</p><p><a class="btn" href="{ds[0]}" download>Download the dossier (PDF)</a> <a class="lnk" href="{ds[0]}" target="_blank" rel="noopener">Open in browser</a></p></div></section>')
     elif b.get("summary"):
         h.append(f'<section class="review"><h2>Notes <small>টীকা</small></h2>{paras(b["summary"])}</section>')
     if b.get("contents"):
