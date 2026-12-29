@@ -176,6 +176,7 @@ def arrival(b):
     m = m[-1]; return DT.date(int(m.group(3)), MON.index(m.group(2)) + 1, int(m.group(1)))
 def timeline():
     ev = []  # (sortkey, precision, kind, html, book)
+    QREF = {}
     def add(dt, prec, kind, text, b=None): ev.append((dt, prec, kind, text, b))
     for b in BOOKS:
         t = f'<a href="/book/{b["id"]}/">{e(b["title"])}</a>'; au = e(b.get("author") or "")
@@ -199,13 +200,21 @@ def timeline():
                 add(DT.date.fromisoformat(x["d"]), 3, "prog", f"Read {t} to p. {x['p']}{pct} <span>· {n} pages that day</span>" if n > 0 else f"{t}: p. {x['p']}", b)
         qd = collections.Counter(q.get("date")[:10] for q in b.get("quotes") or [] if q.get("date"))
         for dd, n in qd.items():
-            try: add(DT.date.fromisoformat(dd), 3, "quote", f"Kept {n} quote{'s' if n>1 else ''} from {t}", None)
+            try: add(DT.date.fromisoformat(dd), 3, "quote", f"Kept {n} quote{'s' if n>1 else ''} from {t}", None); QREF[len(ev) - 1] = b
             except Exception: pass
     cat = sorted(b.get("createdAt", "")[:10] for b in BOOKS if b.get("createdAt"))
     if cat: add(DT.date.fromisoformat(cat[0]), 3, "mile", f"Began this catalogue — the home library starts being recorded, book by book")
     add(DT.date(2026, 12, 28), 3, "mile", "dhusarpandulipi.in goes live")
-    order = {"mile": 0, "fin": 1, "start": 2, "prog": 3, "quote": 4, "arr": 5}
-    ev.sort(key=lambda x: (x[0], -order[x[2]]), reverse=True)
+    # order within one day, earliest first; a book started that day gets its pages/quotes after the start
+    rank = {"arr": 0, "prog": 1, "quote": 2, "fin": 3, "start": 4, "mile": 7}
+    for i, qb in QREF.items(): ev[i] = ev[i] + (qb,)
+    def r(x):
+        k, b = x[2], (x[5] if len(x) > 5 else x[4])
+        if k in ("prog", "quote") and b and (b.get("start") or "")[:10] == str(x[0])[:10]:
+            return 5 if k == "prog" else 6
+        return rank[k]
+    ev.sort(key=lambda x: (x[0], r(x)), reverse=True)
+    ev = [x[:5] for x in ev]
     # group by month (year-only events grouped by year)
     groups = collections.OrderedDict()
     for dt, prec, kind, text, b in ev:
