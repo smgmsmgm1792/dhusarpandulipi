@@ -101,7 +101,7 @@ def upnext():
     by = {b["id"]: b for b in BOOKS}
     q = [by[i] for i in ids if i in by and by[i].get("status") not in ("finished", "reading")]
     if not q: return ""
-    items = "".join(f'<li><span class="un">{n}</span>{tile(b, score=False)}<div><a href="/book/{b["id"]}/"><b>{e(b["title"])}</b></a><i>{e(b.get("author") or "")}</i>{f"<p>{e(excerpt(blurb(b), 150).replace(chr(46)*4, chr(8230)))}</p>" if blurb(b) else ""}</div></li>' for n, b in enumerate(q, 1))
+    items = "".join(f'<li><span class="un">{n}</span>{tile(b, score=False)}<div><a href="/book/{b["id"]}/"><b>{e(b["title"])}</b></a><i>{e(b.get("author") or "")}</i>{f"<p>{e(excerpt(blurb(b), 150).replace(chr(46)*4, chr(8230)).replace(chr(46)+chr(8230), chr(8230)))}</p>" if blurb(b) else ""}</div></li>' for n, b in enumerate(q, 1))
     return f'<section class="upnext"><h2>Up next <small>পরের পাঠ</small></h2><ol>{items}</ol></section>'
 
 def home():
