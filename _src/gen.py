@@ -96,9 +96,18 @@ def pg(p):
 def pbar(pct): return f'<div class="bar"><i style="width:{pct}%"></i></div>'
 
 # ---------- HOME ----------
+def upnext():
+    ids = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "upnext.json")))
+    by = {b["id"]: b for b in BOOKS}
+    q = [by[i] for i in ids if i in by and by[i].get("status") not in ("finished", "reading")]
+    if not q: return ""
+    items = "".join(f'<li><span class="un">{n}</span>{tile(b, score=False)}<div><a href="/book/{b["id"]}/"><b>{e(b["title"])}</b></a><i>{e(b.get("author") or "")}</i>{f"<p>{e(excerpt(blurb(b), 150).replace(chr(46)*4, chr(8230)))}</p>" if blurb(b) else ""}</div></li>' for n, b in enumerate(q, 1))
+    return f'<section class="upnext"><h2>Up next <small>পরের পাঠ</small></h2><ol>{items}</ol></section>'
+
 def home():
     h = ['<section class="mast"><h1>ধূসর পাণ্ডুলিপি</h1><p class="epi">আবার আসিব ফিরে ধানসিড়িটির তীরে — এই বাংলায়</p><p class="by">The reading journal and home library of Soumya Mukherjee, Kolkata</p><div class="orn">✦</div></section>']
     h.append(slider())
+    h.append(upnext())
     h.append(f'<p class="tally"><b>{len(BOOKS)}</b> books on the shelves, <b>{len(read26)}</b> finished this year, written by authors from <b>{len(countries)}</b> countries, with <b>{len(quotes)}</b> lines copied into the margins. <a href="/stats/">More numbers</a></p>')
     h.append('<section><div class="sh"><h2>Recently arrived <small>নতুন এসেছে</small></h2><a href="/library/?sort=recent">The whole library</a></div><div class="shelf"><div class="row">' + "".join(tile(b) for b in recent[:14]) + "</div></div></section>")
     h.append('<section><div class="sh"><h2>Recently finished <small>সদ্য পড়া</small></h2><a href="/reviews/">Read the reviews</a></div><table class="ledger"><tbody>')
