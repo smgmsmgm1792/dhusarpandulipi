@@ -11,7 +11,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(r.url);
   // pages: newest from the internet, saved copy when offline
   if (r.mode === "navigate") {
-    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(PAGES).then(x => x.put(r, c)); return res; })
+    e.respondWith(fetch(r.url, {cache: "no-cache", credentials: "same-origin"}).then(res => { const c = res.clone(); caches.open(PAGES).then(x => x.put(r, c)); return res; })
       .catch(() => caches.match(r).then(m => m || caches.match("/offline/"))));
     return;
   }

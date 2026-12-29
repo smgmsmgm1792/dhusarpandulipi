@@ -61,7 +61,7 @@ def page(path, title, desc, body, og=None, active="/", extra_head="", script="")
 <header class="top"><a class="brand" href="/"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path class="ln" d="M50 8 L74 36 L66 70 H34 L26 36 Z"/><path class="ls" d="M50 8 V52"/><circle class="lh" cx="50" cy="54" r="4.5"/><rect class="l1" x="30" y="74" width="40" height="8" rx="2"/><rect class="l2" x="30" y="85" width="40" height="7" rx="2"/></svg><span><b>ধূসর পাণ্ডুলিপি</b><small>A reader's journal &amp; home library</small></span></a><nav>{nav}</nav></header>
 <main>{body}</main>
 <footer><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path class="ln" d="M50 8 L74 36 L66 70 H34 L26 36 Z"/><path class="ls" d="M50 8 V52"/><circle class="lh" cx="50" cy="54" r="4.5"/><rect class="l1" x="30" y="74" width="40" height="8" rx="2"/><rect class="l2" x="30" y="85" width="40" height="7" rx="2"/></svg><div><p><b>ধূসর পাণ্ডুলিপি</b></p><p>The reading journal and home library of Soumya Mukherjee, Kolkata.</p><p>Last updated {d(TODAY)}, with {len(BOOKS)} books on the shelves.</p></div></footer>
-{script}<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");</script></body></html>"""
+{script}<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(function(r){r.update()});</script></body></html>"""
     out = ROOT + path + ("index.html" if path.endswith("/") else "")
     os.makedirs(os.path.dirname(out), exist_ok=True); open(out, "w").write(doc)
 

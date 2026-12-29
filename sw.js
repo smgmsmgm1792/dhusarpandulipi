@@ -1,5 +1,5 @@
 // ধূসর পাণ্ডুলিপি — offline support
-const V = "202612291226";
+const V = "202612291227";
 const PAGES = "dp-pages-" + V, STATIC = "dp-static-" + V, PDFS = "dp-pdfs";
 const PRE = ["/", "/library/", "/reviews/", "/timeline/", "/stats/", "/canon/", "/offline/", "/assets/site.css?v=" + V, "/assets/lib.js?v=" + V, "/icon-192.png", "/favicon.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(PAGES).then(c => c.addAll(PRE)).then(() => self.skipWaiting())); });
@@ -11,7 +11,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(r.url);
   // pages: newest from the internet, saved copy when offline
   if (r.mode === "navigate") {
-    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(PAGES).then(x => x.put(r, c)); return res; })
+    e.respondWith(fetch(r.url, {cache: "no-cache", credentials: "same-origin"}).then(res => { const c = res.clone(); caches.open(PAGES).then(x => x.put(r, c)); return res; })
       .catch(() => caches.match(r).then(m => m || caches.match("/offline/"))));
     return;
   }
