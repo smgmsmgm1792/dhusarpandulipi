@@ -341,7 +341,7 @@ def library():
 <div class="chips" data-k="sort"><span class="clab">Arrange by</span><button data-v="author" class="on">Author</button><button data-v="title">Title</button><button data-v="recent">Newest arrivals</button><button data-v="score">Score</button></div></section>
 <nav class="lj" id="lj"></nav>
 <div id="lib"></div>
-<div class="sheet" id="sheet" hidden><div class="sbk"></div><div class="sbox" role="dialog" aria-modal="true" aria-labelledby="sht"><button class="sx" aria-label="Close">×</button><div class="sin"></div></div></div>
+<div class="sheet" id="sheet" hidden><div class="sbk"></div><div class="sbox" role="dialog" aria-modal="true" aria-labelledby="sht"><button class="shx" aria-label="Close">×</button><div class="sin"></div></div></div>
 <div hidden id="pool">{"".join(tiles)}</div>'''
     page("/library/", "The library — ধূসর পাণ্ডুলিপি", f"All {len(BOOKS)} books in the home library, in Bengali and English.", body, active="/library/", script='<script src="/assets/lib.js?v=' + VER + '"></script>')
 

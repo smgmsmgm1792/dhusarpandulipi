@@ -266,5 +266,5 @@ footer .logo{width:40px;height:40px}footer p{margin:2px 0}footer b{font:400 1.2r
 .slab{font:italic 14px var(--f-body);color:var(--sindoor);margin:0 0 4px}
 .stx{font:1rem/1.65 var(--f-body);margin:0 0 18px}
 .sheet.bn .stx,.sheet.bn h2{font-family:var(--f-display)}
-.sx{position:absolute;top:6px;right:10px;border:0;background:none;font:28px/1 var(--f-ui);color:var(--muted);cursor:pointer;padding:4px 8px}
+.shx{position:absolute;top:6px;right:10px;border:0;background:none;font:28px/1 var(--f-ui);color:var(--muted);cursor:pointer;padding:4px 8px}
 @media(max-width:600px){.sheet{align-items:flex-end}.sbox{width:100%;max-height:82vh;padding:24px 18px 20px}.sin{grid-template-columns:84px 1fr;gap:14px}.sin img{width:84px}.sin h2{font-size:1.25rem}}

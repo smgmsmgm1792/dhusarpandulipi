@@ -55,7 +55,7 @@ var qi=document.getElementById("q"),tm;qi.addEventListener("input",function(ev){
 // tap a cover: show the blurb in a card
 var sh=document.getElementById("sheet"),sin=sh.querySelector(".sin");
 function closeSheet(){sh.hidden=true;document.body.classList.remove("noscroll")}
-sh.querySelector(".sbk").onclick=closeSheet;sh.querySelector(".sx").onclick=closeSheet;
+sh.querySelector(".sbk").onclick=closeSheet;sh.querySelector(".shx").onclick=closeSheet;
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!sh.hidden)closeSheet()});
 lib.addEventListener("click",function(ev){
   var t=ev.target.closest("a.tile");if(!t||!t.dataset.x||ev.metaKey||ev.ctrlKey)return;
@@ -63,7 +63,7 @@ lib.addEventListener("click",function(ev){
   var lab={review:"From my review",notes:"Notes",blurb:"About the book"}[d.xk]||"";
   var sc=+d.r?'<span class="ssc">'+d.r+'<small>/100</small></span>':"";
   sin.innerHTML=(img?'<img src="'+img.getAttribute("src")+'" alt="">':"")+'<div><h2 id="sht">'+esc(d.t)+'</h2><p class="au">'+esc(d.au)+sc+'</p><p class="slab">'+lab+'</p><p class="stx">'+esc(d.x)+'</p><a class="btn" href="'+t.getAttribute("href")+'">Open the book page</a></div>';
-  sh.classList.toggle("bn",d.l==="bn");sh.hidden=false;document.body.classList.add("noscroll");sh.querySelector(".sx").focus();
+  sh.classList.toggle("bn",d.l==="bn");sh.hidden=false;document.body.classList.add("noscroll");sh.querySelector(".shx").focus();
 });
 sync();apply();
 })();
