@@ -306,19 +306,38 @@ function show(ev){t.textContent=s;t.style.display="block";var x=Math.min(ev.clie
 el.addEventListener("mousemove",show);el.addEventListener("mouseleave",function(){t.style.display="none"});el.addEventListener("click",function(ev){if(el.tagName!=="A"){show(ev);ev.stopPropagation()}})});document.addEventListener("click",function(){t.style.display="none"})})();</script>"""
 
 # ---------- LIBRARY ----------
+GROUP_RE = re.compile(r"\((anthology|eds?\.?|intro\.?|সংকলন|সম্পাদিত|সম্পাদনা)\)|&|,|·|সম্পাদনা", re.I)
+AUTHOR_ALIAS = {"Fyodor Dostoyevsky": "Fyodor Dostoevsky", "সৈয়দ ওয়ালীউল্লাহ্": "সৈয়দ ওয়ালীউল্লাহ"}
+HONOR_RE = re.compile(r"^(ড\.\s*|ডাঃ\s*|ডা\.\s*|শ্রী|Dr\.?\s+)")
+def author_key(b):
+    """(group name, sort key). Anthologies and multi-author books go to one shared group."""
+    a = (b.get("author") or "").strip()
+    a = AUTHOR_ALIAS.get(a, a)
+    if not a or GROUP_RE.search(a):
+        return ("", "")
+    if b.get("lang") == "bn":
+        return (a, HONOR_RE.sub("", a))
+    w = HONOR_RE.sub("", a).split()
+    return (a, (w[-1] + " " + " ".join(w[:-1])).lower())
+
 def library():
     tiles = []
     for b in sorted(BOOKS, key=acq, reverse=True):
-        a = acq(b)
-        tiles.append(tile(b).replace('<a class="tile"', f'<a class="tile" data-s="{b.get("status")}" data-l="{b.get("lang")}" data-g="{b.get("genre") or ""}" data-a="{a.isoformat()}" data-r="{b.get("rating") or 0}" data-t="{e(nrm(b["title"]) or b["title"])}" data-au="{e((b.get("author") or "").split()[-1] if b.get("author") else "")}" data-q="{e((b["title"]+" "+(b.get("author") or "")).lower())}"', 1))
+        a = acq(b); g, k = author_key(b)
+        attrs = (f'data-s="{b.get("status")}" data-l="{b.get("lang")}" data-g="{b.get("genre") or ""}" data-a="{a.isoformat()}" '
+                 f'data-r="{b.get("rating") or 0}" data-t="{e(b["title"])}" data-af="{e(g)}" data-ak="{e(k)}" '
+                 f'data-q="{e((b["title"]+" "+(b.get("author") or "")).lower())}"')
+        tiles.append(tile(b).replace('<a class="tile"', f'<a class="tile" {attrs}', 1))
     c = collections.Counter(b.get("status") for b in BOOKS)
     body = f'''<section class="lhead"><h1>The library <small>গ্রন্থাগার</small></h1><p class="mut"><span id="cnt">{len(BOOKS)}</span> books</p></section>
 <section class="filters"><input id="q" type="search" placeholder="Search title or author · বই বা লেখক খুঁজুন">
 <div class="chips" data-k="status"><button data-v="" class="on">All</button><button data-v="finished">Read · {c["finished"]}</button><button data-v="reading">Reading</button><button data-v="shelf">On the shelf · {c["shelf"]}</button></div>
-<div class="chips" data-k="lang"><button data-v="" class="on">Any language</button><button data-v="bn">বাংলা</button><button data-v="en">English</button></div>
+<div class="chips" data-k="lang"><button data-v="" class="on">Both languages</button><button data-v="bn">বাংলা</button><button data-v="en">English</button></div>
 <div class="chips" data-k="genre"><button data-v="" class="on">All kinds</button><button data-v="fiction">Fiction</button><button data-v="nonfiction">Non-fiction</button></div>
-<div class="chips" data-k="sort"><button data-v="recent" class="on">Newest arrivals</button><button data-v="author">Author</button><button data-v="title">Title</button><button data-v="score">Score</button></div></section>
-<section class="grid" id="grid">{"".join(tiles)}</section>'''
+<div class="chips" data-k="sort"><span class="clab">Arrange by</span><button data-v="author" class="on">Author</button><button data-v="title">Title</button><button data-v="recent">Newest arrivals</button><button data-v="score">Score</button></div></section>
+<nav class="lj" id="lj"></nav>
+<div id="lib"></div>
+<div hidden id="pool">{"".join(tiles)}</div>'''
     page("/library/", "The library — ধূসর পাণ্ডুলিপি", f"All {len(BOOKS)} books in the home library, in Bengali and English.", body, active="/library/", script='<script src="/assets/lib.js?v=' + VER + '"></script>')
 
 # ---------- BOOK PAGES ----------

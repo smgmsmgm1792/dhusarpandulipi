@@ -232,3 +232,21 @@ footer .logo{width:40px;height:40px}footer p{margin:2px 0}footer b{font:400 1.2r
 .doss h2{margin-top:0}.dth img{width:150px;display:block;border:1px solid var(--rule);box-shadow:4px 4px 0 var(--rule);background:#fff}
 .doss .lnk{margin-left:14px}
 @media(max-width:560px){.doss{grid-template-columns:96px 1fr;gap:16px}.dth img{width:96px}}
+
+/* library: language sections, author groups */
+.clab{font:italic 14px var(--f-body);color:var(--muted);align-self:center;margin-right:6px}
+.lj{display:block;margin:6px 0 10px}.ljrow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--rule)}
+.ljrow>span{font:13px var(--f-ui);color:var(--muted)}
+.lidx{display:flex;flex-wrap:wrap;gap:2px}.lidx a{font:16px var(--f-display);min-width:30px;padding:3px 6px;text-align:center;text-decoration:none;color:var(--accent)}
+.lidx a:hover{background:var(--chip)}
+.lsec{margin:34px 0 10px;--tw:120px;--gap:18px}
+.lsh{font-size:2rem;margin:0 0 6px;padding-bottom:8px;border-bottom:2px solid var(--ink)}.lsh small{font:15px var(--f-ui)}
+.gwrap{display:flex;flex-wrap:wrap;column-gap:calc(var(--gap) * 1.6);row-gap:6px}
+.lgrp{width:calc(var(--n) * var(--tw) + (var(--n) - 1) * var(--gap));padding:14px 0 18px;scroll-margin-top:12px}
+.lgrp.wide{width:100%;border-top:1px solid var(--rule)}
+.lgh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:1.08rem/1.25 var(--f-display);margin:0 0 10px;min-height:2.5em;border-top:1px solid var(--rule);padding-top:8px}
+.lgrp.wide .lgh{border-top:0;padding-top:0;min-height:0;font-size:1.3rem}
+.lgh i{font:normal 13px var(--f-ui);color:var(--muted)}
+.lsec.en .lgh{font-family:var(--f-body);font-weight:600;font-size:.98rem}.lsec.en .lgrp.wide .lgh{font-size:1.12rem}
+.gt{display:flex;flex-wrap:wrap;gap:22px var(--gap)}.gt .tile{width:var(--tw);flex:none}
+@media(max-width:600px){.lsec{--tw:calc((100vw - 76px) / 3);--gap:14px}.gwrap{column-gap:var(--gap)}.lsh{font-size:1.6rem}.lgh{font-size:.98rem}.lsec.en .lgh{font-size:.9rem}.lgrp.wide .lgh{font-size:1.15rem}}
