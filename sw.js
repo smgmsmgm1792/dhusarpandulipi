@@ -1,5 +1,5 @@
 // ধূসর পাণ্ডুলিপি — offline support
-const V = "202612291231";
+const V = "202612291238";
 const PAGES = "dp-pages-" + V, STATIC = "dp-static-" + V, PDFS = "dp-pdfs";
 const PRE = ["/", "/library/", "/reviews/", "/timeline/", "/stats/", "/canon/", "/offline/", "/assets/site.css?v=" + V, "/assets/lib.js?v=" + V, "/icon-192.png", "/favicon.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(PAGES).then(c => c.addAll(PRE)).then(() => self.skipWaiting())); });
