@@ -132,10 +132,8 @@ def slider():
         p = b.get("progress") or {}
         q = next((q for q in reversed(b.get("quotes") or []) if q.get("text")), None)
         sl.append(slide(b, "Reading now · এখন পড়ছি", f'{pbar(p.get("pct",0))}<p class="mono">Page {p.get("page","–")} of {p.get("of","–")} · {p.get("pct",0)}% · updated {d(p.get("date"))}</p>' + (f'<blockquote>{e(excerpt(q["text"],180))}</blockquote>' if q else "") + (f'<p><a class="btn" href="/book/{b["id"]}/#companions">Companion: cowboy &amp; horse lexicon (PDF)</a></p>' if b.get("companions") else "")))
-    for b in read[:4]:
-        sl.append(slide(b, f"Finished {d(b.get('end'))} · পড়া শেষ", (f'<div class="bigscore"><b>{b["rating"]}</b><span>/100</span></div>' if b.get("rating") else "") + f'<p class="sx">{e(excerpt(b.get("fbText") or b.get("summary")))}</p><p><a class="btn" href="{('/reviews/#'+b['id']) if b.get('fbText') else '/book/'+b['id']+'/'}">{'Read the review' if b.get('fbText') else 'Open the book'}</a></p>'))
-    for b in recent[:2]:
-        sl.append(slide(b, f"New on the shelf · {d(acq(b))}", f'<p class="sx">{e(excerpt(b.get("summary")))}</p>'))
+    for b in read[:7]:
+        sl.append(slide(b, f"Finished {d(b.get('end'))} · পড়া শেষ", (f'<div class="bigscore"><b>{b["rating"]}</b><span>/100</span></div>' if b.get("rating") else "") + f'<p class="sx">{e(excerpt(b.get("fbText") or blurb(b) or b.get("summary")))}</p><p><a class="btn" href="{('/reviews/#'+b['id']) if b.get('fbText') else '/book/'+b['id']+'/'}">{'Read the review' if b.get('fbText') else 'Open the book'}</a></p>'))
     dots = "".join(f'<button aria-label="Slide {i+1}"{" class=on" if i==0 else ""}></button>' for i in range(len(sl)))
     return f'<section class="slider" id="slider"><div class="track">{"".join(sl)}</div><button class="arr prev" aria-label="Previous">‹</button><button class="arr next" aria-label="Next">›</button><div class="dots">{dots}</div></section>'
 
