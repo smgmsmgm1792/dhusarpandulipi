@@ -52,5 +52,18 @@ function apply(){
 }
 document.querySelectorAll(".chips").forEach(function(c){c.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;st[c.dataset.k]=b.dataset.v;sync();apply()})});
 var qi=document.getElementById("q"),tm;qi.addEventListener("input",function(ev){clearTimeout(tm);tm=setTimeout(function(){st.q=ev.target.value;apply()},150)});
+// tap a cover: show the blurb in a card
+var sh=document.getElementById("sheet"),sin=sh.querySelector(".sin");
+function closeSheet(){sh.hidden=true;document.body.classList.remove("noscroll")}
+sh.querySelector(".sbk").onclick=closeSheet;sh.querySelector(".sx").onclick=closeSheet;
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!sh.hidden)closeSheet()});
+lib.addEventListener("click",function(ev){
+  var t=ev.target.closest("a.tile");if(!t||!t.dataset.x||ev.metaKey||ev.ctrlKey)return;
+  ev.preventDefault();var d=t.dataset,img=t.querySelector("img");
+  var lab={review:"From my review",notes:"Notes",blurb:"About the book"}[d.xk]||"";
+  var sc=+d.r?'<span class="ssc">'+d.r+'<small>/100</small></span>':"";
+  sin.innerHTML=(img?'<img src="'+img.getAttribute("src")+'" alt="">':"")+'<div><h2 id="sht">'+esc(d.t)+'</h2><p class="au">'+esc(d.au)+sc+'</p><p class="slab">'+lab+'</p><p class="stx">'+esc(d.x)+'</p><a class="btn" href="'+t.getAttribute("href")+'">Open the book page</a></div>';
+  sh.classList.toggle("bn",d.l==="bn");sh.hidden=false;document.body.classList.add("noscroll");sh.querySelector(".sx").focus();
+});
 sync();apply();
 })();

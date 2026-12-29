@@ -116,6 +116,9 @@ def home():
 <a class="card" href="/map/"><div class="eyebrow">Around the world</div><h3>Authors from {len(countries)} countries</h3><p>Every author on the shelves, pinned to where they were born.</p>{world_svg(mini=True)}</a></section>''')
     page("/", "ধূসর পাণ্ডুলিপি — a reader's journal & home library", f"Reading journal and home library: {len(BOOKS)} books, reviews, quotes and a canon of the novel. Now reading: " + ", ".join(b["title"] for b in reading), "".join(h), script=SLIDEJS)
 
+BLURBS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "blurbs.json")))
+def blurb(b):
+    return BLURBS.get(b["id"], "")
 def excerpt(t, n=220):
     t = re.sub(r"\s+", " ", t or "").strip()
     return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
@@ -326,7 +329,8 @@ def library():
         a = acq(b); g, k = author_key(b)
         attrs = (f'data-s="{b.get("status")}" data-l="{b.get("lang")}" data-g="{b.get("genre") or ""}" data-a="{a.isoformat()}" '
                  f'data-r="{b.get("rating") or 0}" data-t="{e(b["title"])}" data-af="{e(g)}" data-ak="{e(k)}" '
-                 f'data-q="{e((b["title"]+" "+(b.get("author") or "")).lower())}"')
+                 f'data-q="{e((b["title"]+" "+(b.get("author") or "")).lower())}" '
+                 f'data-x="{e(blurb(b) or excerpt(b.get("fbText") or b.get("summary") or "", 420))}" data-xk="{"review" if b.get("fbText") else ("blurb" if blurb(b) else ("notes" if b.get("summary") else ""))}" data-au="{e(b.get("author") or "")}"')
         tiles.append(tile(b).replace('<a class="tile"', f'<a class="tile" {attrs}', 1))
     c = collections.Counter(b.get("status") for b in BOOKS)
     body = f'''<section class="lhead"><h1>The library <small>গ্রন্থাগার</small></h1><p class="mut"><span id="cnt">{len(BOOKS)}</span> books</p></section>
@@ -337,6 +341,7 @@ def library():
 <div class="chips" data-k="sort"><span class="clab">Arrange by</span><button data-v="author" class="on">Author</button><button data-v="title">Title</button><button data-v="recent">Newest arrivals</button><button data-v="score">Score</button></div></section>
 <nav class="lj" id="lj"></nav>
 <div id="lib"></div>
+<div class="sheet" id="sheet" hidden><div class="sbk"></div><div class="sbox" role="dialog" aria-modal="true" aria-labelledby="sht"><button class="sx" aria-label="Close">×</button><div class="sin"></div></div></div>
 <div hidden id="pool">{"".join(tiles)}</div>'''
     page("/library/", "The library — ধূসর পাণ্ডুলিপি", f"All {len(BOOKS)} books in the home library, in Bengali and English.", body, active="/library/", script='<script src="/assets/lib.js?v=' + VER + '"></script>')
 
@@ -354,6 +359,8 @@ def book(b):
 {f'<div class="bigscore"><b>{b["rating"]}</b><span>/100</span></div>' if b.get("rating") else ""}<p class="mono">{" · ".join(dates)}</p>''']
     if st == "reading" and b.get("progress"):
         p = b["progress"]; h.append(f'{pbar(p.get("pct",0))}<p class="mono">Page {p.get("page")} of {p.get("of")} · {p.get("pct")}% · {d(p.get("date"))}</p>')
+    if blurb(b):
+        h.append(f'<p class="blurb">{e(blurb(b))}</p>')
     h.append("</div></article>")
     if b.get("fbText"):
         h.append(f'<section class="review{" bn" if b.get("lang")=="bn" else ""}"><h2>Review <small>পাঠ প্রতিক্রিয়া</small> <a class="allrv" href="/reviews/">All reviews</a></h2>{paras(b["fbText"])}{f"<p><a class=btn href={e(b["fbUrl"])} rel=noopener target=_blank>Read the original post on Facebook</a></p>" if b.get("fbUrl") else ""}</section>')
