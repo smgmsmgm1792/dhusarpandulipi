@@ -1,0 +1,53 @@
+{
+ "name": "ধূসর পাণ্ডুলিপি",
+ "short_name": "ধূসর পাণ্ডুলিপি",
+ "description": "The reading journal and home library of Soumya Mukherjee.",
+ "id": "/",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#E4E3DE",
+ "theme_color": "#2C3B6B",
+ "lang": "en",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-mask-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/icon-mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Reviews",
+   "url": "/reviews/"
+  },
+  {
+   "name": "Library",
+   "url": "/library/"
+  },
+  {
+   "name": "Timeline",
+   "url": "/timeline/"
+  }
+ ]
+}

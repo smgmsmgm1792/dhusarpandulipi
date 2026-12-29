@@ -54,14 +54,14 @@ def page(path, title, desc, body, og=None, active="/", extra_head="", script="")
 <link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="ধূসর পাণ্ডুলিপি">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{og}">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2C3B6B">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ধূসর পাণ্ডুলিপি">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Noto+Serif+Bengali:wght@400;600&family=Anek+Bangla:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v={VER}">{extra_head}</head><body>
 <header class="top"><a class="brand" href="/"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path class="ln" d="M50 8 L74 36 L66 70 H34 L26 36 Z"/><path class="ls" d="M50 8 V52"/><circle class="lh" cx="50" cy="54" r="4.5"/><rect class="l1" x="30" y="74" width="40" height="8" rx="2"/><rect class="l2" x="30" y="85" width="40" height="7" rx="2"/></svg><span><b>ধূসর পাণ্ডুলিপি</b><small>A reader's journal &amp; home library</small></span></a><nav>{nav}</nav></header>
 <main>{body}</main>
 <footer><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path class="ln" d="M50 8 L74 36 L66 70 H34 L26 36 Z"/><path class="ls" d="M50 8 V52"/><circle class="lh" cx="50" cy="54" r="4.5"/><rect class="l1" x="30" y="74" width="40" height="8" rx="2"/><rect class="l2" x="30" y="85" width="40" height="7" rx="2"/></svg><div><p><b>ধূসর পাণ্ডুলিপি</b></p><p>The reading journal and home library of Soumya Mukherjee, Kolkata.</p><p>Last updated {d(TODAY)}, with {len(BOOKS)} books on the shelves.</p></div></footer>
-{script}</body></html>"""
+{script}<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");</script></body></html>"""
     out = ROOT + path + ("index.html" if path.endswith("/") else "")
     os.makedirs(os.path.dirname(out), exist_ok=True); open(out, "w").write(doc)
 
@@ -452,6 +452,20 @@ if __name__ == "__main__":
     shutil.rmtree(f"{ROOT}/book", ignore_errors=True)
     open(f"{ROOT}/assets/site.css", "w").write(CSS)
     shutil.copy(os.path.join(os.path.dirname(__file__), "lib.js"), f"{ROOT}/assets/lib.js")
+    _pwa = os.path.join(os.path.dirname(__file__), "pwa")
+    for f in os.listdir(_pwa):
+        if f.endswith(".png"): shutil.copy(f"{_pwa}/{f}", f"{ROOT}/{f}")
+    open(f"{ROOT}/sw.js", "w").write(open(f"{_pwa}/sw.js").read().replace("__VER__", VER))
+    json.dump({"name": "ধূসর পাণ্ডুলিপি", "short_name": "ধূসর পাণ্ডুলিপি", "description": "The reading journal and home library of Soumya Mukherjee.",
+               "id": "/", "start_url": "/", "scope": "/", "display": "standalone", "orientation": "portrait",
+               "background_color": "#E4E3DE", "theme_color": "#2C3B6B", "lang": "en",
+               "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                         {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                         {"src": "/icon-mask-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+                         {"src": "/icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+               "shortcuts": [{"name": "Reviews", "url": "/reviews/"}, {"name": "Library", "url": "/library/"}, {"name": "Timeline", "url": "/timeline/"}]},
+              open(f"{ROOT}/manifest.webmanifest", "w"), ensure_ascii=False, indent=1)
+    page("/offline/", "Offline — ধূসর পাণ্ডুলিপি", "You are offline.", '<section class="lhead"><h1>You are offline <small>সংযোগ নেই</small></h1><p>This page has not been saved on this phone yet. Pages you have opened before still work without the internet. <a href="/">Go to the home page</a>.</p></section>')
     home(); library(); canon(); mappage(); stats(); reviews(); timeline(); misc()
     for b in BOOKS: book(b)
     print("pages:", len(BOOKS) + 5)
