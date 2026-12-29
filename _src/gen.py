@@ -116,6 +116,13 @@ def home():
 <a class="card" href="/map/"><div class="eyebrow">Around the world</div><h3>Authors from {len(countries)} countries</h3><p>Every author on the shelves, pinned to where they were born.</p>{world_svg(mini=True)}</a></section>''')
     page("/", "ধূসর পাণ্ডুলিপি — a reader's journal & home library", f"Reading journal and home library: {len(BOOKS)} books, reviews, quotes and a canon of the novel. Now reading: " + ", ".join(b["title"] for b in reading), "".join(h), script=SLIDEJS)
 
+STAMP = '<picture class="stamp" title="From the shelf of Soumya &amp; Prajna"><source srcset="/assets/stamp-light.webp" media="(prefers-color-scheme: dark)"><img src="/assets/stamp.webp" alt="Stamp: From the Shelf of Soumya &amp; Prajna" loading="lazy"></picture>'
+COPIES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "copies")
+def copy_photo(b):
+    f = f"{COPIES}/{b['id']}.jpg"
+    if not os.path.exists(f): return ""
+    os.makedirs(f"{ROOT}/copies", exist_ok=True); shutil.copy(f, f"{ROOT}/copies/{b['id']}.jpg")
+    return f"/copies/{b['id']}.jpg"
 BLURBS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "blurbs.json")))
 def blurb(b):
     return BLURBS.get(b["id"], "")
@@ -361,13 +368,15 @@ def book(b):
     if b.get("start"): dates.append(f"started {d(b['start'])}")
     if b.get("end"): dates.append(f"finished {d(b['end'])}")
     if b.get("owned") and st != "finished": dates.append(f"on the shelf since {d(acq(b))}")
-    h = [f'''<article class="book"><div class="bcov">{f'<img src="{c}" alt="Cover of {e(b["title"])}">' if c else f'<div class="ph big"><b>{e(b["title"])}</b><i>{e(b.get("author"))}</i></div>'}</div>
+    h = [f'''<article class="book"><div class="bcov">{f'<img src="{c}" alt="Cover of {e(b["title"])}">' if c else f'<div class="ph big"><b>{e(b["title"])}</b><i>{e(b.get("author"))}</i></div>'}{STAMP if b.get("status") in ("finished","reading") else ""}</div>
 <div class="bmeta"><div class="eyebrow st-{st}">{en} · {bn}</div><h1>{e(b["title"])}</h1><p class="au">{e(b.get("author"))}</p><p class="mut">{" · ".join(meta)}</p>
 {f'<div class="bigscore"><b>{b["rating"]}</b><span>/100</span></div>' if b.get("rating") else ""}<p class="mono">{" · ".join(dates)}</p>''']
     if st == "reading" and b.get("progress"):
         p = b["progress"]; h.append(f'{pbar(p.get("pct",0))}<p class="mono">Page {p.get("page")} of {p.get("of")} · {p.get("pct")}% · {d(p.get("date"))}</p>')
     if blurb(b):
         h.append(f'<p class="blurb">{e(blurb(b))}</p>')
+    if copy_photo(b):
+        h.append(f'<figure class="ourcopy"><a href="{copy_photo(b)}" target="_blank" rel="noopener"><img src="{copy_photo(b)}" alt="Title page of our copy, stamped and dated" loading="lazy"></a><figcaption>Our copy — dated and stamped on the title page</figcaption></figure>')
     h.append("</div></article>")
     if b.get("fbText"):
         h.append(f'<section class="review{" bn" if b.get("lang")=="bn" else ""}"><h2>Review <small>পাঠ প্রতিক্রিয়া</small> <a class="allrv" href="/reviews/">All reviews</a></h2>{paras(b["fbText"])}{f"<p><a class=btn href={e(b["fbUrl"])} rel=noopener target=_blank>Read the original post on Facebook</a></p>" if b.get("fbUrl") else ""}</section>')
@@ -485,6 +494,7 @@ if __name__ == "__main__":
     shutil.rmtree(f"{ROOT}/book", ignore_errors=True)
     open(f"{ROOT}/assets/site.css", "w").write(CSS)
     shutil.copy(os.path.join(os.path.dirname(__file__), "lib.js"), f"{ROOT}/assets/lib.js")
+    for f in ("stamp.webp", "stamp-light.webp"): shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), f"{ROOT}/assets/{f}")
     _pwa = os.path.join(os.path.dirname(__file__), "pwa")
     for f in os.listdir(_pwa):
         if f.endswith(".png"): shutil.copy(f"{_pwa}/{f}", f"{ROOT}/{f}")
