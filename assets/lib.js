@@ -3,7 +3,7 @@ var lib=document.getElementById("lib"),pool=document.getElementById("pool");if(!
 var tiles=[].slice.call(pool.children);
 var st={status:"",lang:"",genre:"",sort:"author",q:""};
 var p=new URLSearchParams(location.search);["status","lang","genre","sort"].forEach(function(k){if(p.get(k))st[k]=p.get(k)});
-var LANGS=[["bn","বাংলা বই","Bengali"],["en","English books","ইংরেজি"]];
+var LANGS=[["en","English books","ইংরেজি"],["bn","বাংলা বই","Bengali"]];
 var MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
 function col(l){return new Intl.Collator(l==="bn"?"bn":"en",{sensitivity:"base",numeric:true})}
 function el(t,c,h){var x=document.createElement(t);if(c)x.className=c;if(h!=null)x.innerHTML=h;return x}

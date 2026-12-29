@@ -332,7 +332,7 @@ def library():
     body = f'''<section class="lhead"><h1>The library <small>গ্রন্থাগার</small></h1><p class="mut"><span id="cnt">{len(BOOKS)}</span> books</p></section>
 <section class="filters"><input id="q" type="search" placeholder="Search title or author · বই বা লেখক খুঁজুন">
 <div class="chips" data-k="status"><button data-v="" class="on">All</button><button data-v="finished">Read · {c["finished"]}</button><button data-v="reading">Reading</button><button data-v="shelf">On the shelf · {c["shelf"]}</button></div>
-<div class="chips" data-k="lang"><button data-v="" class="on">Both languages</button><button data-v="bn">বাংলা</button><button data-v="en">English</button></div>
+<div class="chips" data-k="lang"><button data-v="" class="on">Both languages</button><button data-v="en">English</button><button data-v="bn">বাংলা</button></div>
 <div class="chips" data-k="genre"><button data-v="" class="on">All kinds</button><button data-v="fiction">Fiction</button><button data-v="nonfiction">Non-fiction</button></div>
 <div class="chips" data-k="sort"><span class="clab">Arrange by</span><button data-v="author" class="on">Author</button><button data-v="title">Title</button><button data-v="recent">Newest arrivals</button><button data-v="score">Score</button></div></section>
 <nav class="lj" id="lj"></nav>
