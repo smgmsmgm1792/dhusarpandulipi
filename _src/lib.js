@@ -5,11 +5,13 @@ var p=new URLSearchParams(location.search);["status","lang","genre","sort"].forE
 function sync(){document.querySelectorAll(".chips").forEach(function(c){var k=c.dataset.k;c.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.dataset.v===st[k])})})}
 function apply(){
   var n=0,q=st.q.trim().toLowerCase();
-  var cmp={recent:function(a,b){return a.dataset.a<b.dataset.a?1:-1},author:function(a,b){return a.dataset.au.localeCompare(b.dataset.au)},title:function(a,b){return a.dataset.t.localeCompare(b.dataset.t)},score:function(a,b){return b.dataset.r-a.dataset.r}}[st.sort];
+  var cmp={recent:function(a,b){return a.dataset.a<b.dataset.a?1:-1},author:function(a,b){return a.dataset.au.localeCompare(b.dataset.au)},title:function(a,b){return a.dataset.t.localeCompare(b.dataset.t)},score:function(a,b){return (+b.dataset.r||0)-(+a.dataset.r||0)||a.dataset.t.localeCompare(b.dataset.t)}}[st.sort];
   tiles.slice().sort(cmp).forEach(function(t){
-    var ok=(!st.status||t.dataset.s===st.status)&&(!st.lang||t.dataset.l===st.lang)&&(!st.genre||t.dataset.g===st.genre)&&(!q||t.dataset.q.indexOf(q)>-1)&&(st.sort!=="score"||+t.dataset.r>0);
+    var ok=(!st.status||t.dataset.s===st.status)&&(!st.lang||t.dataset.l===st.lang)&&(!st.genre||t.dataset.g===st.genre)&&(!q||t.dataset.q.indexOf(q)>-1);
     t.style.display=ok?"":"none";if(ok)n++;grid.appendChild(t)});
   document.getElementById("cnt").textContent=n;
+  var em=document.getElementById("empty");if(!em){em=document.createElement("p");em.id="empty";em.className="mut";grid.parentNode.insertBefore(em,grid.nextSibling)}
+  em.textContent=n?"":"No books match these filters. Try “All”, or another language or kind.";em.style.display=n?"none":"";
   var u=new URLSearchParams();["status","lang","genre"].forEach(function(k){if(st[k])u.set(k,st[k])});if(st.sort!=="recent")u.set("sort",st.sort);
   history.replaceState(null,"",location.pathname+(u.toString()?"?"+u:""));
 }
