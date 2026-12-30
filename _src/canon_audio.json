@@ -1,0 +1,839 @@
+{
+"The Amazing Adventures of Kavalier & Clay|Michael Chabon": {
+"tier": "A",
+"narr": "David Colacci",
+"h": 26,
+"perf": 4.62,
+"n": 5857,
+"asin": "B07C23164X",
+"mine": null
+},
+"Gilead|Marilynne Robinson": {
+"tier": "B",
+"narr": "Tim Jerome",
+"h": 9,
+"perf": 4.44,
+"n": 3232,
+"asin": "B07BPD3Q4M",
+"mine": null
+},
+"The Road|Cormac McCarthy": {
+"tier": "B",
+"narr": "Tom Stechschulte",
+"h": 7,
+"perf": 4.58,
+"n": 24770,
+"asin": "B01MY0MZ4B",
+"mine": null
+},
+"Half of a Yellow Sun|Chimamanda Ngozi Adichie": {
+"tier": "A",
+"narr": "Zainab Jah",
+"h": 18,
+"perf": 4.84,
+"n": 1699,
+"asin": "B075KLHB1J",
+"mine": null
+},
+"The Brief Wondrous Life of Oscar Wao|Junot Díaz": {
+"tier": "A",
+"narr": "Lin-Manuel Miranda, Karen Olivo",
+"h": 10,
+"perf": 4.85,
+"n": 1834,
+"asin": "B079B4XXLL",
+"mine": null
+},
+"Olive Kitteridge|Elizabeth Strout": {
+"tier": "B",
+"narr": "Kimberly Farr",
+"h": 12,
+"perf": 4.53,
+"n": 3365,
+"asin": "B07PV3FXQ8",
+"mine": null
+},
+"Wolf Hall|Hilary Mantel": {
+"tier": "A",
+"narr": "Ben Miles",
+"h": 25,
+"perf": 4.73,
+"n": 1266,
+"asin": "1004014740",
+"mine": null
+},
+"Salvage the Bones|Jesmyn Ward": {
+"tier": "A",
+"narr": "January LaVoy",
+"h": 9,
+"perf": 4.67,
+"n": 559,
+"asin": "1526635690",
+"mine": null
+},
+"Bring Up the Bodies|Hilary Mantel": {
+"tier": "A",
+"narr": "Ben Miles",
+"h": 16,
+"perf": 4.92,
+"n": 740,
+"asin": "B089MHCVFY",
+"mine": null
+},
+"The Orphan Master's Son|Adam Johnson": {
+"tier": "B",
+"narr": "Tim Kang, Josiah D. Lee, James Kyson Lee, Adam Johnson",
+"h": 19,
+"perf": 4.51,
+"n": 5234,
+"asin": "B079CDKB95",
+"mine": null
+},
+"Americanah|Chimamanda Ngozi Adichie": {
+"tier": "A",
+"narr": "Adjoa Andoh",
+"h": 19,
+"perf": 4.74,
+"n": 335,
+"asin": "B079P8Y8QY",
+"mine": null
+},
+"The Underground Railroad|Colson Whitehead": {
+"tier": "A",
+"narr": "Bahni Turpin",
+"h": 11,
+"perf": 4.62,
+"n": 16535,
+"asin": "B01MR70TUK",
+"mine": null
+},
+"Homegoing|Yaa Gyasi": {
+"tier": "A",
+"narr": "Dominic Hoffman",
+"h": 13,
+"perf": 4.78,
+"n": 11131,
+"asin": "B074MFWTPV",
+"mine": "shelf"
+},
+"Sing, Unburied, Sing|Jesmyn Ward": {
+"tier": "B",
+"narr": "Kelvin Harrison Jr., Chris Chalk, Rutina Wesley",
+"h": 8,
+"perf": 4.58,
+"n": 5157,
+"asin": "B0779JX9QQ",
+"mine": null
+},
+"The Overstory|Richard Powers": {
+"tier": "B",
+"narr": "Suzanne Toren",
+"h": 23,
+"perf": 4.46,
+"n": 10461,
+"asin": "B07GRGB4CT",
+"mine": null
+},
+"Milkman|Anna Burns": {
+"tier": "B",
+"narr": "Bríd Brennan",
+"h": 14,
+"perf": 4.58,
+"n": 2051,
+"asin": "B07DM8C9XM",
+"mine": null
+},
+"Hamnet|Maggie O'Farrell": {
+"tier": "A",
+"narr": "Jessie Buckley",
+"h": 13,
+"perf": 4.9,
+"n": 436,
+"asin": "B0DZHWZJRQ",
+"mine": null
+},
+"Shuggie Bain|Douglas Stuart": {
+"tier": "A",
+"narr": "Angus King",
+"h": 18,
+"perf": 4.73,
+"n": 2208,
+"asin": "B07Z6QGC8D",
+"mine": null
+},
+"The Promise|Damon Galgut": {
+"tier": "B",
+"narr": "Peter Noble",
+"h": 10,
+"perf": 4.51,
+"n": 650,
+"asin": "B08X1Z3VLQ",
+"mine": null
+},
+"Klara and the Sun|Kazuo Ishiguro": {
+"tier": "B",
+"narr": "Sura Siu",
+"h": 10,
+"perf": 4.5,
+"n": 11123,
+"asin": "0571365507",
+"mine": null
+},
+"Demon Copperhead|Barbara Kingsolver": {
+"tier": "A",
+"narr": "Charlie Thurston",
+"h": 21,
+"perf": 4.88,
+"n": 37268,
+"asin": "B09QH5WVNS",
+"mine": "shelf"
+},
+"Trust|Hernan Diaz": {
+"tier": "B",
+"narr": "Edoardo Ballerini, Jonathan Davis, Mozhan Marnò, Orlagh Cassidy",
+"h": 10,
+"perf": 4.5,
+"n": 5208,
+"asin": "B09P5GKY53",
+"mine": null
+},
+"Prophet Song|Paul Lynch": {
+"tier": "A",
+"narr": "Gerry O'Brien",
+"h": 9,
+"perf": 4.63,
+"n": 914,
+"asin": "B0CJCNX9B7",
+"mine": null
+},
+"The Bee Sting|Paul Murray": {
+"tier": "B",
+"narr": "Heather O’Sullivan, Barry Fitzgerald, Beau Holland, Ciaran O'Brien, Lisa Caruccio Came",
+"h": 26,
+"perf": 4.53,
+"n": 1918,
+"asin": "B0BLCR725X",
+"mine": null
+},
+"James|Percival Everett": {
+"tier": "A",
+"narr": "Dominic Hoffman",
+"h": 8,
+"perf": 4.89,
+"n": 20451,
+"asin": "B0CFYMYG6Z",
+"mine": null
+},
+"Flesh|David Szalay": {
+"tier": "B",
+"narr": "Daniel Weyman",
+"h": 10,
+"perf": 4.4,
+"n": 490,
+"asin": "B0DKG6TWLZ",
+"mine": "shelf"
+},
+"John of John|Douglas Stuart": {
+"tier": "A",
+"narr": "Lorne MacFadyen",
+"h": 16,
+"perf": 4.75,
+"n": 1521,
+"asin": "B0FB485TXH",
+"mine": "shelf"
+},
+"Snow|Orhan Pamuk": {
+"tier": "B",
+"narr": "John Lee",
+"h": 19,
+"perf": 4.43,
+"n": 497,
+"asin": "B07B98QL1N",
+"mine": null
+},
+"The Unbearable Lightness of Being|Milan Kundera": {
+"tier": "B",
+"narr": "Richmond Hoxie",
+"h": 10,
+"perf": 4.57,
+"n": 2316,
+"asin": "B079F3FTNL",
+"mine": null
+},
+"Love in the Time of Cholera|Gabriel García Márquez": {
+"tier": "B",
+"narr": "Armando Durán",
+"h": 16,
+"perf": 4.48,
+"n": 3666,
+"asin": "B078XQ2CYH",
+"mine": "shelf"
+},
+"Blood Meridian|Cormac McCarthy": {
+"tier": "A",
+"narr": "Richard Poe",
+"h": 13,
+"perf": 4.65,
+"n": 12810,
+"asin": "B01N1UQP0F",
+"mine": null
+},
+"Beloved|Toni Morrison": {
+"tier": "B",
+"narr": "Toni Morrison, Karen Murray",
+"h": 13,
+"perf": 4.54,
+"n": 5567,
+"asin": "B079TJMCXX",
+"mine": "shelf"
+},
+"Possession|A. S. Byatt": {
+"tier": "B",
+"narr": "Virginia Leishman",
+"h": 22,
+"perf": 4.52,
+"n": 905,
+"asin": "B07B2991P9",
+"mine": null
+},
+"American Pastoral|Philip Roth": {
+"tier": "B",
+"narr": "Malcolm Hillgartner",
+"h": 16,
+"perf": 4.64,
+"n": 111,
+"asin": "B0C29LZ7S9",
+"mine": null
+},
+"Disgrace|J. M. Coetzee": {
+"tier": "A",
+"narr": "Michael Cumpsty",
+"h": 7,
+"perf": 4.71,
+"n": 397,
+"asin": "1436228042",
+"mine": null
+},
+"To Kill a Mockingbird|Harper Lee": {
+"tier": "A",
+"narr": "Sissy Spacek",
+"h": 12,
+"perf": 4.83,
+"n": 49782,
+"asin": "B079BDPSTB",
+"mine": null
+},
+"A House for Mr Biswas|V. S. Naipaul": {
+"tier": "B",
+"narr": "Sam Dastor",
+"h": 21,
+"perf": 4.5,
+"n": 365,
+"asin": "B073RQRFD3",
+"mine": null
+},
+"The Golden Notebook|Doris Lessing": {
+"tier": "B",
+"narr": "Juliet Stevenson",
+"h": 28,
+"perf": 4.43,
+"n": 549,
+"asin": "B079CF999C",
+"mine": null
+},
+"The Bell Jar|Sylvia Plath": {
+"tier": "A",
+"narr": "Maggie Gyllenhaal",
+"h": 7,
+"perf": 4.66,
+"n": 9660,
+"asin": "B07B7BPPG1",
+"mine": "finished"
+},
+"One Hundred Years of Solitude|Gabriel García Márquez": {
+"tier": "B",
+"narr": "John Lee",
+"h": 14,
+"perf": 4.42,
+"n": 6785,
+"asin": "B079P78G3K",
+"mine": "shelf"
+},
+"Native Son|Richard Wright": {
+"tier": "A",
+"narr": "Peter Francis James",
+"h": 18,
+"perf": 4.7,
+"n": 2281,
+"asin": "B079VGTJNG",
+"mine": null
+},
+"The Stranger|Albert Camus": {
+"tier": "B",
+"narr": "Jonathan Davis",
+"h": 3,
+"perf": 4.54,
+"n": 6672,
+"asin": "1705014461",
+"mine": null
+},
+"Brideshead Revisited|Evelyn Waugh": {
+"tier": "A",
+"narr": "Jeremy Irons",
+"h": 12,
+"perf": 4.82,
+"n": 3572,
+"asin": "B07BDP9KYK",
+"mine": null
+},
+"Invisible Man|Ralph Ellison": {
+"tier": "B",
+"narr": "Joe Morton",
+"h": 19,
+"perf": 4.57,
+"n": 9195,
+"asin": "B079TKY9P2",
+"mine": null
+},
+"East of Eden|John Steinbeck": {
+"tier": "A",
+"narr": "Richard Poe",
+"h": 25,
+"perf": 4.83,
+"n": 23228,
+"asin": "B079B6XMGH",
+"mine": "shelf"
+},
+"Siddhartha|Hermann Hesse": {
+"tier": "B",
+"narr": "Paul Ansdell",
+"h": 5,
+"perf": 4.78,
+"n": 143,
+"asin": "B07JZJY83V",
+"mine": null
+},
+"Ulysses|James Joyce": {
+"tier": "B",
+"narr": "Donal Donnelly",
+"h": 42,
+"perf": 4.44,
+"n": 359,
+"asin": "B01N5HP6IB",
+"mine": null
+},
+"The Great Gatsby|F. Scott Fitzgerald": {
+"tier": "B",
+"narr": "Jake Gyllenhaal",
+"h": 5,
+"perf": 4.59,
+"n": 23974,
+"asin": "B01NCO21DU",
+"mine": null
+},
+"The Trial|Franz Kafka": {
+"tier": "B",
+"narr": "George Guidall",
+"h": 9,
+"perf": 4.5,
+"n": 906,
+"asin": "B0795752MC",
+"mine": null
+},
+"The Sun Also Rises|Ernest Hemingway": {
+"tier": "B",
+"narr": "Joseph Wycoff",
+"h": 7,
+"perf": 4.56,
+"n": 189,
+"asin": "B09PPWKYRF",
+"mine": null
+},
+"To the Lighthouse|Virginia Woolf": {
+"tier": "B",
+"narr": "Nicole Kidman",
+"h": 7,
+"perf": 4.49,
+"n": 1221,
+"asin": "B07CSG57KQ",
+"mine": null
+},
+"The Sound and the Fury|William Faulkner": {
+"tier": "B",
+"narr": "Grover Gardner, Gabra Zackman",
+"h": 9,
+"perf": 4.43,
+"n": 1981,
+"asin": "B079TMN8J7",
+"mine": null
+},
+"Their Eyes Were Watching God|Zora Neale Hurston": {
+"tier": "A",
+"narr": "Ruby Dee",
+"h": 7,
+"perf": 4.83,
+"n": 12417,
+"asin": "B079G2MC79",
+"mine": null
+},
+"Of Mice and Men|John Steinbeck": {
+"tier": "A",
+"narr": "Gary Sinise",
+"h": 3,
+"perf": 4.77,
+"n": 12469,
+"asin": "B079NSQZN2",
+"mine": "shelf"
+},
+"The Grapes of Wrath|John Steinbeck": {
+"tier": "A",
+"narr": "Dylan Baker",
+"h": 21,
+"perf": 4.76,
+"n": 15198,
+"asin": "B079TJY69V",
+"mine": "shelf"
+},
+"Sister Carrie|Theodore Dreiser": {
+"tier": "B",
+"narr": "Laurel Lefkow",
+"h": 17,
+"perf": 4.57,
+"n": 132,
+"asin": "B07BWPMSSC",
+"mine": null
+},
+"Kim|Rudyard Kipling": {
+"tier": "A",
+"narr": "Sam Dastor",
+"h": 12,
+"perf": 4.71,
+"n": 1270,
+"asin": "B01N2WB97F",
+"mine": null
+},
+"Heart of Darkness|Joseph Conrad": {
+"tier": "A",
+"narr": "Kenneth Branagh",
+"h": 4,
+"perf": 4.71,
+"n": 9927,
+"asin": "B01MY0K1GB",
+"mine": null
+},
+"The House of Mirth|Edith Wharton": {
+"tier": "A",
+"narr": "Eleanor Bron",
+"h": 13,
+"perf": 4.68,
+"n": 1901,
+"asin": "B076KM9ZR6",
+"mine": null
+},
+"The Jungle|Upton Sinclair": {
+"tier": "A",
+"narr": "Grover Gardner",
+"h": 13,
+"perf": 4.68,
+"n": 3061,
+"asin": "B01MRZPV50",
+"mine": null
+},
+"Howards End|E. M. Forster": {
+"tier": "A",
+"narr": "Wanda McCaddon",
+"h": 11,
+"perf": 4.65,
+"n": 681,
+"asin": "B079S3MWQ1",
+"mine": null
+},
+"Swann's Way|Marcel Proust": {
+"tier": "A",
+"narr": "John Rowe",
+"h": 20,
+"perf": 4.72,
+"n": 740,
+"asin": "B01N0T5HFN",
+"mine": null
+},
+"Sons and Lovers|D. H. Lawrence": {
+"tier": "B",
+"narr": "Simon Vance",
+"h": 17,
+"perf": 4.49,
+"n": 376,
+"asin": "B079X1BX89",
+"mine": null
+},
+"Of Human Bondage|W. Somerset Maugham": {
+"tier": "A",
+"narr": "Steven Crossley",
+"h": 26,
+"perf": 4.64,
+"n": 951,
+"asin": "B01NALHV01",
+"mine": null
+},
+"A Portrait of the Artist as a Young Man|James Joyce": {
+"tier": "A",
+"narr": "Colin Farrell",
+"h": 8,
+"perf": 4.68,
+"n": 1825,
+"asin": "B07JPXYVWB",
+"mine": null
+},
+"The Tale of Genji|Murasaki Shikibu": {
+"tier": "B",
+"narr": "Brian Nishii",
+"h": 37,
+"perf": 4.73,
+"n": 100,
+"asin": "B07WNKBRSS",
+"mine": null
+},
+"Don Quixote|Miguel de Cervantes": {
+"tier": "B",
+"narr": "Kayvan Novak, Josh Cohen, Alistair Petrie, Richard Hughes",
+"h": 39,
+"perf": 4.73,
+"n": 203,
+"asin": "0241429536",
+"mine": null
+},
+"Robinson Crusoe|Daniel Defoe": {
+"tier": "A",
+"narr": "Simon Vance",
+"h": 10,
+"perf": 4.72,
+"n": 4423,
+"asin": "B01N1UNU0Q",
+"mine": null
+},
+"Tristram Shandy|Laurence Sterne": {
+"tier": "B",
+"narr": "Anton Lesser",
+"h": 19,
+"perf": 4.7,
+"n": 235,
+"asin": "B07B6F3M8T",
+"mine": null
+},
+"Pride and Prejudice|Jane Austen": {
+"tier": "B",
+"narr": "Juliet Stevenson",
+"h": 14,
+"perf": 4.85,
+"n": 205,
+"asin": "1781983755",
+"mine": null
+},
+"The Betrothed|Alessandro Manzoni": {
+"tier": "B",
+"narr": "Nicholas Boulton",
+"h": 25,
+"perf": 4.87,
+"n": 242,
+"asin": "B07PQN7KHC",
+"mine": null
+},
+"Dead Souls|Nikolai Gogol": {
+"tier": "A",
+"narr": "Nicholas Boulton",
+"h": 15,
+"perf": 4.78,
+"n": 534,
+"asin": "B072J84K1K",
+"mine": null
+},
+"The Count of Monte Cristo|Alexandre Dumas": {
+"tier": "A",
+"narr": "B.J. Harrison",
+"h": 53,
+"perf": 4.89,
+"n": 991,
+"asin": "B079KVJMQR",
+"mine": "shelf"
+},
+"Jane Eyre|Charlotte Brontë": {
+"tier": "A",
+"narr": "Thandiwe Newton",
+"h": 19,
+"perf": 4.9,
+"n": 22232,
+"asin": "B01MQYCE19",
+"mine": "shelf"
+},
+"Wuthering Heights|Emily Brontë": {
+"tier": "A",
+"narr": "Juliet Stevenson",
+"h": 13,
+"perf": 4.9,
+"n": 428,
+"asin": "B07BQ9FVBF",
+"mine": null
+},
+"Vanity Fair|William Makepeace Thackeray": {
+"tier": "A",
+"narr": "John Castle",
+"h": 31,
+"perf": 4.72,
+"n": 1124,
+"asin": "B01N6J96P4",
+"mine": null
+},
+"David Copperfield|Charles Dickens": {
+"tier": "A",
+"narr": "Richard Armitage",
+"h": 36,
+"perf": 4.89,
+"n": 8319,
+"asin": "B01N6J8WNE",
+"mine": null
+},
+"The Scarlet Letter|Nathaniel Hawthorne": {
+"tier": "B",
+"narr": "Kate Petrie",
+"h": 7,
+"perf": 4.46,
+"n": 1595,
+"asin": "B079G46C86",
+"mine": null
+},
+"Moby-Dick|Herman Melville": {
+"tier": "B",
+"narr": "Frank Muller",
+"h": 21,
+"perf": 4.58,
+"n": 6583,
+"asin": "B01MY0KGSO",
+"mine": null
+},
+"Madame Bovary|Gustave Flaubert": {
+"tier": "B",
+"narr": "Ronald Pickup",
+"h": 15,
+"perf": 4.44,
+"n": 437,
+"asin": "B073V1KC7V",
+"mine": null
+},
+"Great Expectations|Charles Dickens": {
+"tier": "A",
+"narr": "Anton Lesser",
+"h": 19,
+"perf": 4.86,
+"n": 327,
+"asin": "B079K9D24X",
+"mine": null
+},
+"Fathers and Sons|Ivan Turgenev": {
+"tier": "A",
+"narr": "David Horovitch",
+"h": 9,
+"perf": 4.73,
+"n": 845,
+"asin": "B07B614Z84",
+"mine": null
+},
+"Les Misérables|Victor Hugo": {
+"tier": "A",
+"narr": "Bill Homewood",
+"h": 68,
+"perf": 4.81,
+"n": 750,
+"asin": "B079SKQZYZ",
+"mine": null
+},
+"Crime and Punishment|Fyodor Dostoevsky": {
+"tier": "A",
+"narr": "Anthony Heald",
+"h": 20,
+"perf": 4.75,
+"n": 10456,
+"asin": "B01MRZPH2X",
+"mine": null
+},
+"War and Peace|Leo Tolstoy": {
+"tier": "A",
+"narr": "Thandiwe Newton",
+"h": 60,
+"perf": 4.72,
+"n": 1657,
+"asin": "B095V48CZW",
+"mine": null
+},
+"Middlemarch|George Eliot": {
+"tier": "B",
+"narr": "Juliet Aubrey",
+"h": 37,
+"perf": 4.84,
+"n": 127,
+"asin": "024142254X",
+"mine": "shelf"
+},
+"Anna Karenina|Leo Tolstoy": {
+"tier": "A",
+"narr": "Miranda Pleasence",
+"h": 37,
+"perf": 4.78,
+"n": 326,
+"asin": "B089QR6XWY",
+"mine": "shelf"
+},
+"The Brothers Karamazov|Fyodor Dostoevsky": {
+"tier": "A",
+"narr": "Ben Miles",
+"h": 42,
+"perf": 4.94,
+"n": 510,
+"asin": "B0CKM3CPQZ",
+"mine": "shelf"
+},
+"The Portrait of a Lady|Henry James": {
+"tier": "A",
+"narr": "Juliet Stevenson",
+"h": 27,
+"perf": 4.62,
+"n": 325,
+"asin": "B079KHT9L5",
+"mine": null
+},
+"Adventures of Huckleberry Finn|Mark Twain": {
+"tier": "A",
+"narr": "Elijah Wood",
+"h": 10,
+"perf": 4.77,
+"n": 15621,
+"asin": "B01N4GATDY",
+"mine": null
+},
+"Germinal|Émile Zola": {
+"tier": "B",
+"narr": "Leighton Pugh",
+"h": 20,
+"perf": 4.72,
+"n": 228,
+"asin": "1843799081",
+"mine": null
+},
+"Hunger|Knut Hamsun": {
+"tier": "B",
+"narr": "Gunnar Cauthery",
+"h": 7,
+"perf": 4.59,
+"n": 118,
+"asin": "B07W4WW18V",
+"mine": null
+},
+"Tess of the d'Urbervilles|Thomas Hardy": {
+"tier": "B",
+"narr": "Anne-Marie Duff",
+"h": 15,
+"perf": 4.82,
+"n": 139,
+"asin": "B085G4TC7Q",
+"mine": null
+}
+}

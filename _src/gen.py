@@ -429,9 +429,19 @@ def canon_index():
         k = nrm(b["title"]); o = m.get(k)
         if not o or (b.get("status") == "finished" and o.get("status") != "finished"): m[k] = b
     return m
+CAUD = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "canon_audio.json")))
+def caud(i):
+    a = CAUD.get(i["t"] + "|" + i["a"])
+    if not a: return "", ""
+    n = f'{a["n"]/1000:.1f}k'.replace(".0k", "k") if a["n"] >= 1000 else str(a["n"])
+    lab = "Great audiobook" if a["tier"] == "A" else "Good audiobook"
+    return (f' ga ga{a["tier"]}', f'<a class="aud" href="https://www.audible.in/pd/{a["asin"]}" target="_blank" rel="noopener" title="Open on Audible India"><span class="al">{lab}</span>{e(a["narr"])} · {a["h"]} h · ★ {a["perf"]:.1f} narration ({n} ratings)</a>')
+
 def canon():
     ci = canon_index(); h = ['<section class="lhead"><h1>The Canon <small>তালিকা</small></h1><p>A long list of novels worth owning, built period by period: for 2000–2026, the strongest English-language novel of each year and its runner-up; then ten landmarks in translation; then twenty for each earlier twenty-year span, and the essential classics before 1900. Supernatural and fantasy are left out by choice; Bengali books are deliberately not ranked here. Covers mark the ones already on the shelf.</p></section>']
     h.append('<nav class="pnav">' + "".join(f'<a href="#{p["id"]}">{e(p["n"])}</a>' for p in CANON) + "</nav>")
+    na = sum(1 for p in CANON for i in p["items"] if caud(i)[0])
+    h.append(f'<div class="chips audf" data-k="aud"><button data-v="" class="on">All books</button><button data-v="ga">Good audiobook on Audible India · {na}</button><button data-v="gaA">Great narration only</button></div>')
     for p in CANON:
         items = p["items"]; have = [i for i in items if ci.get(key(i["t"]))]
         h.append(f'<section id="{p["id"]}" class="period"><div class="sh"><h2>{e(p["n"])} <small>{e(p["s"])}</small></h2><span class="mono">{len(have)} / {len(items)} on the shelf</span></div>{pbar(round(len(have)*100/len(items)))}<div class="cgrid">')
@@ -440,11 +450,14 @@ def canon():
             role = f'<span class="role">{e(i["y"])}{" · "+e(i["r"]) if i.get("r") else ""}</span>'
             if b:
                 st = b.get("status"); lab = {"finished": "Read", "reading": "Reading"}.get(st, "On the shelf")
-                h.append(f'<a class="cc own" href="/book/{b["id"]}/">{tile(b,"tile",False).replace("<a ","<span ").replace("</a>","</span>")}<span class="cb {st}">{lab}</span>{role}<b>{e(i["t"])}</b><i>{e(i["a"])} · {e(CN.get(i["c"], i["c"]))}</i></a>')
+                gc, ga = caud(i)
+                h.append(f'<div class="cc own{gc}"><a href="/book/{b["id"]}/">{tile(b,"tile",False).replace("<a ","<span ").replace("</a>","</span>")}<span class="cb {st}">{lab}</span>{role}<b>{e(i["t"])}</b><i>{e(i["a"])} · {e(CN.get(i["c"], i["c"]))}</i></a>{ga}</div>')
             else:
                 art = f'<div class="ccv"><img loading="lazy" src="/canon-covers/{i["cv"]}.jpg" alt="Cover of {e(i["t"])}"><span class="ny">Not yet on the shelf</span></div>' if i.get("cv") else f'<div class="cph" style="--h:{sum(map(ord,i["t"]))%360}"><b>{e(i["t"])}</b><i>{e(i["a"])}</i><small>{e(i["y"])}</small></div>'
-                h.append(f'<div class="cc miss" tabindex="0">{art}{role}<b>{e(i["t"])}</b><i>{e(i["a"])} · {e(CN.get(i["c"], i["c"]))}{" · "+e(i["l"]) if i.get("l") and i.get("l")!="English" else ""}</i><p class="why">{e(i.get("w"))}</p></div>')
+                gc, ga = caud(i)
+                h.append(f'<div class="cc miss{gc}" tabindex="0">{art}{role}<b>{e(i["t"])}</b><i>{e(i["a"])} · {e(CN.get(i["c"], i["c"]))}{" · "+e(i["l"]) if i.get("l") and i.get("l")!="English" else ""}</i><p class="why">{e(i.get("w"))}</p>{ga}</div>')
         h.append("</div></section>")
+    h.append("""<script>(function(){var c=document.querySelector('.audf');if(!c)return;c.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;c.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});var v=b.dataset.v;document.querySelectorAll('.cc').forEach(function(x){x.style.display=!v||x.classList.contains(v)?'':'none'});document.querySelectorAll('.period').forEach(function(p){var any=[].some.call(p.querySelectorAll('.cc'),function(x){return x.style.display!=='none'});p.style.display=any?'':'none'})})})();</script>""")
     page("/canon/", "The Canon — ধূসর পাণ্ডুলিপি", "A personal canon of the novel, period by period, marking what's already on the shelf.", "".join(h), active="/canon/")
 
 # ---------- MAP ----------

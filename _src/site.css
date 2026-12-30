@@ -284,3 +284,11 @@ footer .logo{width:40px;height:40px}footer p{margin:2px 0}footer b{font:400 1.2r
 .upnext b{font:600 1.1rem/1.25 var(--f-body)}.upnext a{text-decoration:none;color:inherit}.upnext i{display:block;color:var(--muted);margin:2px 0 6px}
 .upnext p{margin:0;font-size:.95rem;line-height:1.5;color:var(--muted)}
 @media(max-width:700px){.upnext ol{grid-template-columns:1fr;gap:20px}.upnext li{grid-template-columns:24px 80px 1fr}.upnext .tile{width:80px}}
+
+/* canon: audiobooks */
+.cc.own>a{color:inherit;text-decoration:none;display:flex;flex-direction:column}
+.audf{margin:14px 0 4px}
+.aud{display:block;margin-top:8px;padding-top:7px;border-top:1px dotted var(--rule);font:13px/1.45 var(--f-ui);color:var(--muted);text-decoration:none}
+.aud .al{display:block;font:600 12px var(--f-ui);color:var(--accent);letter-spacing:.02em}
+.gaA .aud .al{color:var(--sindoor)}
+.aud:hover{color:var(--ink)}
