@@ -9,7 +9,7 @@ CANON = json.load(open("/home/claude/appbuild/r5/canon.json"))
 PINS = json.load(open("/home/claude/appbuild/r5/pins.json"))
 WORLD = json.load(open("/home/claude/geo/world.json"))
 CEN = json.load(open("/home/claude/geo/cen.json"))
-TODAY = DT.date(2026, 12, 29)
+TODAY = DT.date.today()
 
 CN = {"AL":"Albania","AR":"Argentina","AT":"Austria","AU":"Australia","BA":"Bosnia","BD":"Bangladesh","BG":"Bulgaria","BR":"Brazil","CA":"Canada","CL":"Chile","CN":"China","CO":"Colombia","CZ":"Czechia","DE":"Germany","DM":"Dominica","EG":"Egypt","ES":"Spain","FR":"France","GB":"United Kingdom","GH":"Ghana","HU":"Hungary","IE":"Ireland","IN":"India","IS":"Iceland","IT":"Italy","JM":"Jamaica","JP":"Japan","KE":"Kenya","KR":"South Korea","MX":"Mexico","MY":"Malaysia","NG":"Nigeria","NO":"Norway","NZ":"New Zealand","PE":"Peru","PH":"Philippines","PL":"Poland","PT":"Portugal","RU":"Russia","SD":"Sudan","TR":"Turkey","TT":"Trinidad","US":"United States","ZA":"South Africa"}
 ST = {"finished":("Read","পড়া শেষ"),"reading":("Reading now","পড়ছি"),"paused":("Paused","থেমে আছে"),"abandoned":("Set aside","ছেড়ে দেওয়া"),"shelf":("On the shelf","তাকে আছে")}
@@ -106,6 +106,7 @@ def upnext():
 
 def home():
     h = ['<section class="mast"><h1>ধূসর পাণ্ডুলিপি</h1><p class="epi">আবার আসিব ফিরে ধানসিড়িটির তীরে — এই বাংলায়</p><p class="by">The reading journal and home library of Soumya Mukherjee, Kolkata</p><div class="orn">✦</div></section>']
+    h.append(nowsection())
     h.append(slider())
     h.append(upnext())
     h.append(f'<p class="tally"><b>{len(BOOKS)}</b> books on the shelves, <b>{len(read26)}</b> finished this year, written by authors from <b>{len(countries)}</b> countries, with <b>{len(quotes)}</b> lines copied into the margins. <a href="/stats/">More numbers</a></p>')
@@ -142,16 +143,77 @@ def slide(b, eyebrow, inner):
     c = cov(b)
     bg = f'<div class="sbg" style="background-image:url({c})"></div>' if c else '<div class="sbg"></div>'
     return f'<div class="slide">{bg}<a class="scov" href="/book/{b["id"]}/">{tile(b,"tile big",False).replace("<a ","<span ").replace("</a>","</span>")}</a><div class="sbody"><div class="eyebrow">{eyebrow}</div><h2><a href="/book/{b["id"]}/">{e(b["title"])}</a></h2><p class="au">{e(b.get("author"))}</p>{inner}</div></div>'
+FMT = {"print": "Print", "ebook": "Kindle", "audio": "Audible"}
+def fmts(b): return " · ".join(FMT.get(f, f) for f in ["print", "ebook", "audio"] if f in (b.get("formats") or []))
+def _dt(s):
+    p = pd(s) if s else None
+    return DT.date(*p) if p and p[1] and p[2] else None
+def rstats(b):
+    """Reading statistics for a book in progress."""
+    p = b.get("progress") or {}; of = p.get("of") or 0; pg = p.get("page") or 0
+    st = _dt(b.get("start")); last = _dt(p.get("date")) or TODAY
+    log = sorted(b.get("plog") or [], key=lambda x: x["d"])
+    days = (last - st).days + 1 if st else len(log) or 1
+    pace = pg / days if days else 0
+    left = max(0, of - pg)
+    eta = last + DT.timedelta(days=-(-left // max(1, round(pace)))) if pace and left else None
+    daily, prev, cur = [], 0, st
+    bymap = {x["d"]: x["p"] for x in log}
+    if st:
+        while cur <= last:
+            k = cur.isoformat(); v = bymap.get(k)
+            daily.append((cur, (v - prev) if v is not None else 0)); prev = v if v is not None else prev; cur += DT.timedelta(days=1)
+    best = max(daily, key=lambda x: x[1]) if daily else None
+    return dict(page=pg, of=of, pct=p.get("pct") or (round(pg * 100 / of) if of else 0), days=days, pace=pace, left=left, eta=eta, daily=daily, best=best, last=last, start=st)
+
+def nowcard(b, href=None, btn=None):
+    r = rstats(b)
+    q = next((q for q in reversed(b.get("quotes") or []) if len(q.get("text") or "") > 60), None)
+    eta = f"likely finish <b>{r['eta'].day} {MON[r['eta'].month-1]}</b>" if r["eta"] else ""
+    return f'''<a class="nowcard" href="{href or "/now/#" + b["id"]}"><div class="ncov">{tile(b, "tile big", False).replace("<a ", "<span ").replace("</a>", "</span>")}</div>
+<div class="nbody"><div class="eyebrow">Reading now · এখন পড়ছি</div><h2>{e(b["title"])}</h2><p class="au">{e(b.get("author"))}</p>
+{pbar(r["pct"])}<p class="nstat"><b>{r["pct"]}%</b> · page {r["page"]} of {r["of"]} · day {r["days"]} · about {round(r["pace"])} pages a day{" · " + eta if eta else ""}</p>
+{f"<blockquote>{e(excerpt(q['text'], 170))}</blockquote>" if q else ""}
+<span class="ncta">{btn or "Open the reading diary — " + str(len(b.get("quotes") or [])) + " quotes, " + str(len(b.get("words") or [])) + " words, daily pages"}</span></div></a>'''
+
+def nowsection():
+    if not reading: return ""
+    return '<section class="now">' + "".join(nowcard(b) for b in reading) + "</section>"
+
+def nowpage():
+    h = ['<section class="lhead"><h1>Reading now <small>এখন পড়ছি</small></h1><p class="mut">The book on the bedside table, day by day: pages read, lines kept and words looked up.</p></section>']
+    if not reading: h.append("<p>Nothing on the go right now.</p>")
+    for b in reading:
+        r = rstats(b)
+        h.append(f'<section class="nowpage" id="{b["id"]}">' + nowcard(b, f"/book/{b['id']}/", "Open the book page"))
+        tiles = [(f"{r['page']}", "pages read"), (f"{r['left']}", "pages left"), (f"{r['days']}", "days reading"), (f"{round(r['pace'])}", "pages a day, on average"),
+                 ((f"{r['best'][1]}" if r["best"] else "–"), (f"best day, {d(r['best'][0].isoformat())}" if r["best"] else "best day")),
+                 ((f"{r['eta'].day} {MON[r['eta'].month-1]}" if r["eta"] else "–"), "likely finish at this pace")]
+        h.append('<div class="ntiles">' + "".join(f'<div><b>{v}</b><span>{e(l)}</span></div>' for v, l in tiles) + "</div>")
+        if r["daily"]:
+            m = max(1, max(c for _, c in r["daily"]))
+            h.append('<div class="scard"><h2>Pages read each day</h2><p class="mut">From the first page, started ' + d(r["start"].isoformat()) + '</p><div class="vb">' + "".join(
+                f'<div class="c" title="{d(dt.isoformat())}: {c} pages"><span class="n">{c or ""}</span><div class="bar{" hot" if r["best"] and dt == r["best"][0] else ""}{" z" if not c else ""}" style="height:{max(4, c/m*140) if c else 2}px"></div><span class="x">{dt.day} {MON[dt.month-1]}</span></div>' for dt, c in r["daily"]) + "</div></div>")
+        qs = [q for q in (b.get("quotes") or []) if q.get("text")]
+        if qs:
+            h.append(f'<div class="scard"><h2>Lines kept <small>উদ্ধৃতি · {len(qs)}</small></h2><div class="nq">' + "".join(
+                f'<figure><blockquote>{e(q["text"])}</blockquote><figcaption>{e(str(q.get("page") or ""))}{" · " + d(q.get("date")) if q.get("date") else ""}</figcaption></figure>' for q in reversed(qs)) + "</div></div>")
+        ws = b.get("words") or []
+        if ws:
+            h.append(f'<div class="scard"><h2>Words looked up <small>শব্দ · {len(ws)}</small></h2><dl class="nw">' + "".join(
+                f'<div><dt>{e(w.get("word",""))}</dt><dd>{e(w.get("meaning",""))}{(" <span class=bn>" + e(w["bn"]) + "</span>") if w.get("bn") else ""}</dd></div>' for w in ws) + "</dl></div>")
+        h.append("</section>")
+    page("/now/", "Reading now — ধূসর পাণ্ডুলিপি", "What Soumya is reading now: progress, pages a day, quotes kept and words looked up.", "".join(h))
+
 def slider():
     sl = []
-    for b in reading:
-        p = b.get("progress") or {}
-        q = next((q for q in reversed(b.get("quotes") or []) if q.get("text")), None)
-        sl.append(slide(b, "Reading now · এখন পড়ছি", f'{pbar(p.get("pct",0))}<p class="mono">Page {p.get("page","–")} of {p.get("of","–")} · {p.get("pct",0)}% · updated {d(p.get("date"))}</p>' + (f'<blockquote>{e(excerpt(q["text"],180))}</blockquote>' if q else "") + (f'<p><a class="btn" href="/book/{b["id"]}/#companions">Companion: cowboy &amp; horse lexicon (PDF)</a></p>' if b.get("companions") else "")))
-    for b in read[:7]:
-        sl.append(slide(b, f"Finished {d(b.get('end'))} · পড়া শেষ", (f'<div class="bigscore"><b>{b["rating"]}</b><span>/100</span></div>' if b.get("rating") else "") + f'<p class="sx">{e(excerpt(b.get("fbText") or blurb(b) or b.get("summary")))}</p><p><a class="btn" href="{('/reviews/#'+b['id']) if b.get('fbText') else '/book/'+b['id']+'/'}">{'Read the review' if b.get('fbText') else 'Open the book'}</a></p>'))
+    for b in read[:6]:
+        st, en = _dt(b.get("start")), _dt(b.get("end"))
+        dur = (en - st).days + 1 if st and en else None
+        meta = " · ".join(x for x in [(f"Started {d(b.get('start'))}" if st else ""), (f"{dur} day{'s' if dur != 1 else ''}" if dur else ""), fmts(b), (f"{len(b.get('quotes'))} quotes kept" if b.get("quotes") else "")] if x)
+        sl.append(slide(b, f"Finished {d(b.get('end'))} · পড়া শেষ", (f'<div class="bigscore"><b>{b["rating"]}</b><span>/100</span></div>' if b.get("rating") else "") + (f'<p class="mono">{e(meta)}</p>' if meta else "") + f'<p class="sx">{e(excerpt(b.get("fbText") or blurb(b) or b.get("summary")))}</p><p><a class="btn" href="{('/reviews/#'+b['id']) if b.get('fbText') else '/book/'+b['id']+'/'}">{'Read the review' if b.get('fbText') else 'Open the book'}</a></p>'))
     dots = "".join(f'<button aria-label="Slide {i+1}"{" class=on" if i==0 else ""}></button>' for i in range(len(sl)))
-    return f'<section class="slider" id="slider"><div class="track">{"".join(sl)}</div><button class="arr prev" aria-label="Previous">‹</button><button class="arr next" aria-label="Next">›</button><div class="dots">{dots}</div></section>'
+    return f'<section class="slider" id="slider"><div class="sltitle">Recently read · সদ্য পড়া</div><div class="track">{"".join(sl)}</div><button class="arr prev" aria-label="Previous">‹</button><button class="arr next" aria-label="Next">›</button><div class="dots">{dots}</div></section>'
 
 SLIDEJS = """<script>(function(){var s=document.getElementById("slider");if(!s)return;var t=s.querySelector(".track"),n=t.children.length,i=0,d=s.querySelectorAll(".dots button"),tm;
 function go(k){i=(k+n)%n;t.style.transform="translateX(-"+i*100+"%)";d.forEach(function(b,j){b.classList.toggle("on",j===i)})}
@@ -531,6 +593,6 @@ if __name__ == "__main__":
                "shortcuts": [{"name": "Reviews", "url": "/reviews/"}, {"name": "Library", "url": "/library/"}, {"name": "Timeline", "url": "/timeline/"}]},
               open(f"{ROOT}/manifest.webmanifest", "w"), ensure_ascii=False, indent=1)
     page("/offline/", "Offline — ধূসর পাণ্ডুলিপি", "You are offline.", '<section class="lhead"><h1>You are offline <small>সংযোগ নেই</small></h1><p>This page has not been saved on this phone yet. Pages you have opened before still work without the internet. <a href="/">Go to the home page</a>.</p></section>')
-    home(); library(); canon(); mappage(); stats(); reviews(); timeline(); misc()
+    home(); library(); canon(); mappage(); stats(); reviews(); timeline(); nowpage(); misc()
     for b in BOOKS: book(b)
     print("pages:", len(BOOKS) + 5)
